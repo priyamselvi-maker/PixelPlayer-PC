@@ -512,7 +512,7 @@ export const LibraryView: React.FC = () => {
             })}
           </div>
         ) : (
-          libraryTab === "songs" && <VirtualizedTrackList tracks={filteredTracks} />
+          libraryTab === "songs" && <VirtualizedTrackList tracks={filteredTracks} scrollKey="lib:songs" />
         )}
 
         <LibraryToolsModal mode={toolModal} onClose={() => setToolModal(null)} />
@@ -529,6 +529,7 @@ export const LibraryView: React.FC = () => {
         {libraryTab === "favorites" && (
           <VirtualizedTrackList
             tracks={favorites}
+            scrollKey="lib:favorites"
             emptyText="No favorites yet. Click the heart icon on any track."
           />
         )}

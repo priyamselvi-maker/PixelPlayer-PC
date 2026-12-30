@@ -3,49 +3,97 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PixelPlayer PC — Native Windows Material 3 Music Player (Rust + Tauri)</title>
-  <meta name="description" content="PixelPlayer for Windows: a lightweight, offline-first FLAC/MP3 desktop music player built with Rust, Tauri v2, Material 3 Expressive dynamic HCT colors, f64 16-band parametric EQ, 8,850 AutoEq profiles, and synced lyrics." />
-  <meta name="keywords" content="PixelPlayer Windows, PixelPlayer PC, Material 3 Expressive music player, Rust Tauri music player, FLAC player Windows 11, AutoEq parametric EQ, synced lyrics LRCLIB" />
+  <title>PixelPlayer PC (Pixel Player PC) — Rust Music Player for Windows | Material 3 Expressive</title>
+  <meta name="description" content="PixelPlayer PC (Pixel Player PC / PixelPlayer for Windows) by priyamselvi-maker — a native FLAC &amp; MP3 desktop music player made with Rust, Tauri v2, Symphonia, f64 16-band parametric AutoEq equalizer, and synced lyrics." />
+  <meta name="keywords" content="PixelPlayer PC, Pixel Player PC, PixelPlayer for Windows, Pixel Player Windows, PixelPlayer Desktop, Rust Music Player for Windows, Built in Rust, Made with Rust, Material 3 Expressive music player, FLAC player Windows, AutoEq desktop equalizer, synced lyrics player Windows, priyamselvi-maker" />
+  <meta name="author" content="priyamselvi-maker" />
   <link rel="canonical" href="https://priyamselvi-maker.github.io/PixelPlayer-PC/" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="shortcut icon" href="favicon.ico" />
   <link rel="apple-touch-icon" href="favicon.png" />
 
-  <!-- Optional: Paste your Google Search Console verification token below -->
-  <!-- <meta name="google-site-verification" content="" /> -->
-
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="PixelPlayer PC — Native Windows Material 3 Music Player" />
-  <meta property="og:description" content="Lightweight ~7 MB native Windows music player built with Rust, Tauri v2, Symphonia, f64 16-band EQ, 8,850 AutoEq profiles, and seamless synced lyrics." />
+  <meta property="og:title" content="PixelPlayer PC (Pixel Player for Windows) — Built with Rust" />
+  <meta property="og:description" content="Native ~7 MB Windows music player made with Rust &amp; Tauri v2. Material 3 Expressive UI, Classic/Immersive layouts, f64 16-band EQ, 8,850 AutoEq profiles, and synced lyrics." />
   <meta property="og:url" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/" />
   <meta property="og:image" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/social-preview.png" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PixelPlayer PC — Native Windows Material 3 Music Player" />
-  <meta name="twitter:description" content="Offline-first Rust + Tauri v2 audiophile music player for Windows 10/11 with Material 3 Expressive theming, AutoEq, and synced lyrics." />
+  <meta name="twitter:title" content="PixelPlayer PC — Rust Music Player for Windows" />
+  <meta name="twitter:description" content="Pixel Player PC by priyamselvi-maker: offline-first Rust + Tauri v2 FLAC player for Windows 10/11 with Material 3 Expressive theming, AutoEq, and synced lyrics." />
   <meta name="twitter:image" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/social-preview.png" />
 
-  <!-- JSON-LD Structured Data for Google Search -->
+  <!-- JSON-LD Structured Data: SoftwareApplication -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "PixelPlayer PC",
+    "alternateName": ["Pixel Player PC", "PixelPlayer Windows", "PixelPlayer Desktop Rust"],
     "operatingSystem": "Windows 10, Windows 11",
     "applicationCategory": "MultimediaApplication",
-    "softwareVersion": "1.1.0",
+    "softwareVersion": "1.2.0",
+    "programmingLanguage": "Rust",
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "author": {
+      "@type": "Person",
+      "name": "priyamselvi-maker",
+      "url": "https://github.com/priyamselvi-maker"
+    },
+    "codeRepository": "https://github.com/priyamselvi-maker/PixelPlayer-PC",
     "url": "https://priyamselvi-maker.github.io/PixelPlayer-PC/",
-    "downloadUrl": "https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Setup.exe",
+    "downloadUrl": "https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.2.0",
     "screenshot": "https://priyamselvi-maker.github.io/PixelPlayer-PC/screenshots/02-now-playing.png",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Native Windows desktop port of PixelPlayer built with Rust, Tauri v2, Symphonia, 16-band f64 parametric EQ, 8,850 bundled AutoEq profiles, synced lyrics, and Material 3 Expressive dynamic HCT theming."
+    "description": "PixelPlayer PC (Pixel Player PC) is a native Windows desktop port of PixelPlayer made with Rust, Tauri v2, Symphonia, CPAL, f64 16-band parametric EQ, 8,850 bundled AutoEq profiles, synced lyrics, and Material 3 Expressive dynamic HCT theming."
+  }
+  </script>
+
+  <!-- JSON-LD Structured Data: FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is PixelPlayer PC (Pixel Player PC)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "PixelPlayer PC (also searched as Pixel Player PC or PixelPlayer for Windows) is a free, open-source GPL-3.0 offline-first Windows 10/11 desktop music player inspired by Android PixelPlayer, featuring Material 3 Expressive dynamic HCT theming, Classic and Immersive Now Playing layouts, a 16-band f64 parametric equalizer, 8,850 AutoEq headphone profiles, and seamless synced lyrics."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is PixelPlayer PC built with Rust?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. PixelPlayer PC is built in Rust using Tauri v2 with a pure-Rust audio and DSP stack (symphonia, opus-decoder, cpal WASAPI output, rustfft, lock-free f64 biquad filters, monotonic playback_epoch skipping, and Windows DPAPI encrypted storage). There is no Electron or JVM runtime."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I download PixelPlayer for Windows?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can download the latest PixelPlayer-1.2.0-x64-Setup.exe installer or the standalone PixelPlayer-1.2.0-x64-Portable.exe directly from https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.2.0 with SHA256SUMS.txt verification."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Who created PixelPlayer PC (priyamselvi-maker) and how is it related to PixelPlayer Android?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "PixelPlayer PC is maintained by priyamselvi-maker on GitHub as an independent community Windows desktop port inspired by the open-source Android app PixelPlayerHQ/PixelPlayer (created by @theovilardo and @lostf1sh). Desktop layout inspirations are also respectfully credited to adlifarizi/PixelPlayerDesktop under GPL-3.0."
+        }
+      }
+    ]
   }
   </script>
 
@@ -56,9 +104,10 @@
       --surface-high: #20272e;
       --primary: #82dbd7;
       --on-primary: #062b2a;
+      --rust: #f48c5b;
       --mint: #b4f2b9;
       --text: #eef3f5;
-      --muted: rgba(232, 240, 244, 0.72);
+      --muted: rgba(232, 240, 244, 0.74);
       --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,7 +117,7 @@
       color: var(--text);
       background:
         radial-gradient(ellipse 65% 45% at 80% 6%, rgba(130, 219, 215, 0.18), transparent 65%),
-        radial-gradient(ellipse 55% 45% at 15% 10%, rgba(180, 242, 185, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 15% 8%, rgba(244, 140, 91, 0.12), transparent 65%),
         var(--bg);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
@@ -92,28 +141,32 @@
     .btn-primary { background: var(--primary); color: var(--on-primary); }
     .btn-tonal { background: var(--surface-high); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { height: 36px; padding: 0 16px; font-size: 13px; }
-    .hero { text-align: center; padding: 68px 0 44px; }
+    .hero { text-align: center; padding: 64px 0 42px; }
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; }
     .badge {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 7px;
       padding: 6px 14px; border-radius: 999px;
       background: rgba(180, 242, 185, 0.12); border: 1px solid rgba(180, 242, 185, 0.28);
-      color: var(--mint); font-size: 12.5px; font-weight: 700; margin-bottom: 20px;
+      color: var(--mint); font-size: 12.5px; font-weight: 700;
+    }
+    .badge-rust {
+      background: rgba(244, 140, 91, 0.14); border-color: rgba(244, 140, 91, 0.36); color: var(--rust);
     }
     h1 {
-      font-size: clamp(38px, 6vw, 66px); line-height: 1.02; letter-spacing: -0.03em;
+      font-size: clamp(38px, 6vw, 66px); line-height: 1.03; letter-spacing: -0.03em;
       font-weight: 800; margin-bottom: 18px;
       background: linear-gradient(125deg, #fff 0%, #d4f4f1 55%, var(--mint) 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .lead { max-width: 700px; margin: 0 auto 30px; font-size: clamp(16px, 2vw, 19px); color: var(--muted); }
+    .lead { max-width: 740px; margin: 0 auto 30px; font-size: clamp(16px, 2vw, 19px); color: var(--muted); }
     .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
-    .note { font-size: 12.5px; color: rgba(232, 240, 244, 0.54); }
+    .note { font-size: 12.5px; color: rgba(232, 240, 244, 0.56); }
     .hero-shot {
       margin: 42px auto 0; max-width: 980px; border-radius: 26px; overflow: hidden;
       border: 1px solid var(--border); box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
     }
     .hero-shot img { display: block; width: 100%; height: auto; }
-    section { padding: 56px 0; }
+    section { padding: 54px 0; }
     h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 10px; text-align: center; }
     .sub { text-align: center; color: var(--muted); margin-bottom: 34px; font-size: 15.5px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
@@ -132,6 +185,14 @@
     .shot-card:hover { transform: translateY(-3px); border-color: rgba(130, 219, 215, 0.45); }
     .shot-card img { width: 100%; display: block; border-radius: 14px; }
     .shot-card span { display: block; padding: 10px 6px 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); text-align: center; }
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 20px 24px;
+    }
+    .faq-item h3 { font-size: 16.5px; color: #fff; margin-bottom: 6px; }
+    .faq-item p { font-size: 14px; color: var(--muted); }
+    .faq-item a { color: var(--primary); }
     .lightbox {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
       z-index: 50; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
@@ -149,62 +210,67 @@
   <div class="wrap">
     <nav>
       <a class="brand" href="#">
-        <img src="favicon.png" alt="PixelPlayer logo" />
+        <img src="favicon.png" alt="PixelPlayer PC logo" />
         <span>PixelPlayer PC</span>
       </a>
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#screenshots">Screenshots</a>
-        <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.1.0">Releases</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.2.0">Releases</a>
         <a class="btn btn-tonal btn-sm" href="https://github.com/priyamselvi-maker/PixelPlayer-PC">★ Star on GitHub</a>
       </div>
     </nav>
 
     <header class="hero">
-      <div class="badge">● v1.1.0 · Open Source · GPL-3.0</div>
-      <h1>PixelPlayer for Windows.<br />Material 3 Expressive.</h1>
+      <div class="badges">
+        <div class="badge badge-rust">🦀 Built with Rust</div>
+        <div class="badge">⚡ Tauri v2 · Pure-Rust Audio</div>
+        <div class="badge">● v1.2.0 · GPL-3.0</div>
+      </div>
+      <h1>PixelPlayer PC.<br />Rust Music Player for Windows.</h1>
       <p class="lead">
-        A lightweight (~7 MB) native desktop music player built with <strong>Rust</strong>, <strong>Tauri v2</strong>, and pure-Rust <strong>Symphonia + f64 DSP</strong> — bringing dynamic HCT album-art theming, 8,850 built-in AutoEq profiles, and seamless synced lyrics to Windows 10/11.
+        <strong>Pixel Player PC</strong> (PixelPlayer for Windows) is a lightweight (~7 MB) Material 3 Expressive desktop music player <strong>made with Rust</strong>, <strong>Tauri v2</strong>, and pure-Rust <strong>Symphonia + CPAL + f64 DSP</strong> — maintained by <a href="https://github.com/priyamselvi-maker" style="color:var(--primary)"><strong>priyamselvi-maker</strong></a>.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Setup.exe">⬇ Download Installer (7.0 MB)</a>
-        <a class="btn btn-tonal" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Portable.exe">📦 Portable Single .exe</a>
+        <a class="btn btn-primary" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.2.0/PixelPlayer-1.2.0-x64-Setup.exe">⬇ Download Installer (v1.2.0)</a>
+        <a class="btn btn-tonal" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.2.0/PixelPlayer-1.2.0-x64-Portable.exe">📦 Portable Single .exe</a>
         <a class="btn btn-tonal" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/stargazers">⭐ Star on GitHub</a>
       </div>
-      <p class="note">Windows 10/11 (x64) · Auto-creates Desktop shortcut · Verified SHA-256 Auto-Updater · Zero telemetry</p>
+      <p class="note">Windows 10/11 (x64) · Zero Electron/JVM overhead · Auto-creates Desktop shortcut · Verified SHA-256 Auto-Updater</p>
 
       <div class="hero-shot">
-        <img src="screenshots/02-now-playing.png" alt="PixelPlayer PC Now Playing screen with dynamic HCT palette and wavy seekbar" />
+        <img src="screenshots/02-now-playing.png" alt="PixelPlayer PC Now Playing — FLAC player for Windows built in Rust with dynamic HCT palette" />
       </div>
     </header>
 
     <section id="features">
-      <h2>Engineered for Audiophiles & Design Lovers</h2>
-      <p class="sub">No bloated Chromium bundle. Just pure Rust audio precision and silky Material 3 Expressive motion.</p>
+      <h2>Why PixelPlayer PC Is Built in Rust</h2>
+      <p class="sub">No bloated Chromium bundle or JVM runtime. Just native Rust audio precision and silky Material 3 Expressive design.</p>
       <div class="grid-3">
         <div class="feature">
           <h3>Pure-Rust Symphonia &amp; CPAL</h3>
-          <p>Gapless playback, FLAC/MP3/WAV/M4A/ALAC/OGG/OPUS decoding, monotonic epoch skipping, and &lt;80 ms instant pause micro-fades.</p>
+          <p>Gapless FLAC/MP3/WAV/M4A/ALAC/OGG/OPUS decoding, monotonic <code>playback_epoch</code> skipping, and &lt;80 ms instant pause micro-fades over WASAPI.</p>
         </div>
         <div class="feature">
           <h3>f64 Parametric EQ + 8,850 AutoEq</h3>
-          <p>10-band Graphic EQ, 16-band Parametric EQ with interactive curve, Crossfeed, Night Mode compressor, SOLA pitch lock, and LUFS scanner.</p>
+          <p>10-band Graphic EQ, 16-band Parametric EQ desktop equalizer with SVG response curve, Crossfeed, Night Mode compressor, SOLA pitch lock, and LUFS scanner.</p>
         </div>
         <div class="feature">
-          <h3>Floating Synced Lyrics</h3>
-          <p>TTML word-by-word, local .lrc, embedded tags, and 3-pass LRCLIB matching with live ±0.5s sync offset and seamless ambient blur.</p>
+          <h3>Classic &amp; Immersive Layouts (v1.2.0)</h3>
+          <p>Switch between seamless <strong>Immersive</strong> Now Playing and <strong>Classic</strong> split card (with vertical volume slider &amp; docked Next Up queue), plus Ambient / Split / Plain backdrops.</p>
+        </div>
+        <div class="feature">
+          <h3>Synced Lyrics Player Windows</h3>
+          <p>TTML word-by-word sync, local .lrc, embedded tags, and 3-pass LRCLIB matching with live ±0.5s sync offset, seamless ambient blur, and Mini-Widget live lyric lines.</p>
         </div>
         <div class="feature">
           <h3>5-Provider Auto-Cover Engine</h3>
-          <p>Concurrently searches iTunes IN, iTunes US, Deezer, JioSaavn, and MusicBrainz CAA to automatically fetch verified square official artwork.</p>
+          <p>Concurrently searches iTunes IN, iTunes US, Deezer, JioSaavn, and MusicBrainz CAA to automatically fetch verified square official artwork with auto-letterbox cropping.</p>
         </div>
         <div class="feature">
-          <h3>Dynamic HCT Theming</h3>
-          <p>Cohesive Material 3 Expressive tonal palettes extracted live from album art with embedded Google Sans Flex and Genre Variable fonts.</p>
-        </div>
-        <div class="feature">
-          <h3>Encrypted Vault &amp; Auto-Updater</h3>
-          <p>Persistent %APPDATA%\PixelPlayer storage, Windows DPAPI encrypted API key vault, SMTC media keys, System Tray, and SHA-256 verified updates.</p>
+          <h3>Desktop Ergonomics &amp; Security</h3>
+          <p>Full keyboard shortcuts cheatsheet (<code>Ctrl+/</code>), right-click context menus, navigation history, scroll restoration, crash reports, DPAPI vault, and SHA-256 verified updates.</p>
         </div>
       </div>
     </section>
@@ -213,20 +279,45 @@
       <h2>Screenshots</h2>
       <p class="sub">Click any view to enlarge.</p>
       <div class="gallery">
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/01-home-your-mix.png" alt="Home Your Mix" /><span>Home — Your Mix &amp; Cosmic Swirl</span></div>
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/03-lyrics-immersive.png" alt="Seamless Floating Lyrics" /><span>Seamless Floating Synced Lyrics</span></div>
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/04-equalizer.png" alt="Equalizer and DSP" /><span>10-Band, Parametric EQ &amp; AutoEq</span></div>
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/05-library-search.png" alt="Search Genre Cards" /><span>Search &amp; Expressive Genre Cards</span></div>
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/06-stats-recaps.png" alt="Listening Stats and Recaps" /><span>Listening Stats &amp; Shareable Cards</span></div>
-        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/07-settings.png" alt="Settings Hub" /><span>11-Category Settings Hub</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/01-home-your-mix.png" alt="PixelPlayer PC Home Your Mix" /><span>Home — Your Mix &amp; Cosmic Swirl</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/03-lyrics-immersive.png" alt="PixelPlayer PC Seamless Floating Lyrics" /><span>Seamless Floating Synced Lyrics</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/04-equalizer.png" alt="PixelPlayer PC AutoEq Desktop Equalizer" /><span>10-Band, Parametric EQ &amp; AutoEq</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/05-library-search.png" alt="PixelPlayer PC Search Genre Cards" /><span>Search &amp; Expressive Genre Cards</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/06-stats-recaps.png" alt="PixelPlayer PC Listening Stats and Recaps" /><span>Listening Stats &amp; Shareable Cards</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/07-settings.png" alt="PixelPlayer PC Settings Hub" /><span>11-Category Settings Hub</span></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <p class="sub">Everything to know about PixelPlayer PC (Pixel Player PC) for Windows.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>What is PixelPlayer PC (Pixel Player PC)?</h3>
+          <p>PixelPlayer PC (also searched as Pixel Player PC or PixelPlayer for Windows) is a free, open-source GPL-3.0 offline-first Windows 10/11 desktop music player inspired by Android PixelPlayer, featuring Material 3 Expressive dynamic HCT theming, Classic &amp; Immersive Now Playing layouts, a 16-band f64 parametric equalizer, 8,850 AutoEq profiles, and synced lyrics.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is PixelPlayer PC built with Rust?</h3>
+          <p>Yes. PixelPlayer PC is <strong>built in Rust</strong> on Tauri v2 with a pure-Rust audio engine (<code>symphonia</code>, <code>opus-decoder</code>, <code>cpal</code> WASAPI, <code>rustfft</code>, lock-free <code>f64</code> biquad DSP, monotonic <code>playback_epoch</code> skipping, and Windows DPAPI encrypted storage) — with zero Electron or JVM overhead.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I download PixelPlayer for Windows?</h3>
+          <p>Download <strong>PixelPlayer-1.2.0-x64-Setup.exe</strong> (NSIS installer with Desktop shortcut) or <strong>PixelPlayer-1.2.0-x64-Portable.exe</strong> from <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.2.0">GitHub Releases (v1.2.0)</a>, complete with <code>SHA256SUMS.txt</code> verification.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Who created PixelPlayer PC (priyamselvi-maker) and how is it related to PixelPlayer Android?</h3>
+          <p>PixelPlayer PC is maintained by <a href="https://github.com/priyamselvi-maker"><strong>priyamselvi-maker</strong></a> as an independent community Windows desktop port inspired by the open-source Android app <a href="https://github.com/PixelPlayerHQ/PixelPlayer">PixelPlayerHQ/PixelPlayer</a> (<strong>@theovilardo</strong> &amp; <strong>@lostf1sh</strong>), with desktop layout inspiration credited to <a href="https://github.com/adlifarizi/PixelPlayerDesktop">adlifarizi/PixelPlayerDesktop</a> (GPL-3.0).</p>
+        </div>
       </div>
     </section>
 
     <footer>
       <p>
-        <strong>PixelPlayer PC</strong> is an independent community Windows desktop port inspired by
+        <strong>PixelPlayer PC</strong> (Pixel Player PC) is made with <strong>Rust</strong> &amp; maintained by
+        <a href="https://github.com/priyamselvi-maker"><strong>priyamselvi-maker</strong></a> — inspired by
         <a href="https://github.com/PixelPlayerHQ/PixelPlayer">PixelPlayerHQ/PixelPlayer</a>
-        (credits to <strong>@theovilardo</strong> &amp; <strong>@lostf1sh</strong>).
+        (credits to <strong>@theovilardo</strong> &amp; <strong>@lostf1sh</strong>) and
+        <a href="https://github.com/adlifarizi/PixelPlayerDesktop">adlifarizi/PixelPlayerDesktop</a>.
       </p>
       <p style="margin-top: 8px;">
         Licensed under <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/blob/main/LICENSE">GPL-3.0</a> ·

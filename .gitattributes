@@ -1,0 +1,6 @@
+# Ensure GitHub Linguist accurately highlights Rust as the primary language
+docs/** linguist-documentation
+*.md linguist-documentation
+src-tauri/assets/** linguist-vendored
+src/assets/** linguist-vendored
+package-lock.json linguist-generated

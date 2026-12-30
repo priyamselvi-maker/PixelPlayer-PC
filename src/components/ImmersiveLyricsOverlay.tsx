@@ -299,6 +299,10 @@ export const ImmersiveLyricsOverlay: React.FC = () => {
                         <span>
                           {line.words.map((w, wi) => {
                             const lit = playback.positionMs >= w.startMs;
+                            const needsSpace =
+                              wi < line.words!.length - 1 &&
+                              !/\s$/.test(w.text) &&
+                              !/^\s/.test(line.words![wi + 1].text);
                             return (
                               <span
                                 key={wi}
@@ -308,7 +312,8 @@ export const ImmersiveLyricsOverlay: React.FC = () => {
                                   color: isActive && lit ? "var(--md-sys-color-primary)" : undefined,
                                 }}
                               >
-                                {w.text}{" "}
+                                {w.text}
+                                {needsSpace ? " " : ""}
                               </span>
                             );
                           })}

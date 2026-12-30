@@ -31,6 +31,9 @@ export const NowPlayingOverlay: React.FC = () => {
     setPlayerExpanded,
     tracks,
     playback,
+    queueIds,
+    playTrack,
+    clearQueue,
     togglePlayback,
     seek,
     skipNext,
@@ -91,6 +94,18 @@ export const NowPlayingOverlay: React.FC = () => {
   const duration = playback.durationMs || track?.durationMs || 0;
   const artSrc = artworkUrl(track?.artHash, track?.artVersion);
   const chip = formatAudioChip(track);
+  const layoutMode = prefs.playerLayoutMode ?? "immersive";
+  const backdropMode = prefs.fullscreenBackdropMode ?? "ambient";
+  const isClassic = layoutMode === "classic";
+  const showAmbientBackdrop = backdropMode === "ambient" && playerCoverBackdrop && Boolean(artSrc);
+  const cycleBackdrop = () => {
+    const order: ("ambient" | "split" | "plain")[] = ["ambient", "split", "plain"];
+    const next = order[(order.indexOf(backdropMode) + 1) % order.length];
+    updatePrefs({ fullscreenBackdropMode: next });
+  };
+  const queueTracks = queueIds
+    .map((id) => tracks.find((t) => t.id === id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const handleCoverDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -135,8 +150,8 @@ export const NowPlayingOverlay: React.FC = () => {
             if (volumeOpen) setVolumeOpen(false);
           }}
         >
-          {/* Ambient dynamic HCT album-art backdrop */}
-          {playerCoverBackdrop && artSrc && (
+          {/* Ambient dynamic HCT album-art backdrop (only in Ambient backdrop mode) */}
+          {showAmbientBackdrop && artSrc && (
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
               <img
                 src={artSrc}
@@ -159,7 +174,7 @@ export const NowPlayingOverlay: React.FC = () => {
           )}
 
           {/* Full-window seamless lyrics aura & floating motifs (behind BOTH cover & lyrics — ZERO vertical clipping seam!) */}
-          {showRightLyrics && !prefs.lowRamMode && (
+          {!isClassic && showRightLyrics && !prefs.lowRamMode && backdropMode !== "plain" && (
             <div className="absolute inset-0 pointer-events-none overflow-hidden z-[1]">
               {prefs.lyricsPrefs.experimentalBlur && (
                 <>
@@ -205,8 +220,26 @@ export const NowPlayingOverlay: React.FC = () => {
             {/* Center: Intentionally clean & empty */}
             <div />
 
-            {/* Right: Devices, Queue, More */}
+            {/* Right: Layout Mode, Backdrop Mode, Devices, Queue, More */}
             <div className="flex items-center justify-end gap-1.5 relative">
+              <button
+                onClick={() => updatePrefs({ playerLayoutMode: isClassic ? "immersive" : "classic" })}
+                className={`h-8 px-3 rounded-full hidden sm:inline-flex items-center gap-1.5 text-[11.5px] font-semibold transition-all active:scale-95 cursor-pointer ${
+                  isClassic
+                    ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+                    : "bg-[var(--md-sys-color-surface-container-highest)]/70 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]"
+                }`}
+                title="Switch Now Playing layout (Immersive / Classic Split)"
+              >
+                <span>{isClassic ? "Classic" : "Immersive"}</span>
+              </button>
+              <button
+                onClick={cycleBackdrop}
+                className="h-8 px-2.5 rounded-full hidden md:inline-flex items-center gap-1 text-[11px] font-semibold capitalize bg-[var(--md-sys-color-surface-container-highest)]/60 text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] transition-all active:scale-95 cursor-pointer"
+                title="Cycle backdrop mode (Ambient / Split / Plain)"
+              >
+                {backdropMode}
+              </button>
               <button
                 onClick={() => setDevicesOpen(true)}
                 className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10 transition-all active:scale-90 cursor-pointer"
@@ -336,7 +369,225 @@ export const NowPlayingOverlay: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. PERSISTENT SINGLE-TREE CONTAINER: Zero unmount stutter when gliding Lyrics open/close! */}
+          {/* 2. CLASSIC SPLIT DESKTOP LAYOUT vs IMMERSIVE SEAMLESS LAYOUT */}
+          {isClassic ? (
+            <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(290px,0.85fr)] gap-4 px-6 pb-6 pt-1 overflow-hidden">
+              {/* Left Column: Hero Card + Synced Lyrics Card */}
+              <div className="min-h-0 flex flex-col gap-4 overflow-hidden">
+                <div
+                  className="shrink-0 rounded-[28px] p-5 flex items-center gap-5 m3-surface-transition shadow-lg"
+                  style={{
+                    backgroundColor:
+                      backdropMode === "plain"
+                        ? "var(--md-sys-color-surface-container)"
+                        : "color-mix(in srgb, var(--md-sys-color-primary-container) 34%, var(--md-sys-color-surface-container))",
+                  }}
+                >
+                  <div
+                    onDoubleClick={handleCoverDoubleClick}
+                    className="w-[164px] h-[164px] shrink-0 rounded-[22px] overflow-hidden shadow-xl cursor-pointer bg-[var(--md-sys-color-surface-container-highest)]"
+                    title="Double-click left/right to seek ±10s"
+                  >
+                    <Artwork
+                      artHash={track.artHash}
+                      artVersion={track.artVersion}
+                      className="w-full h-full object-cover rounded-[22px]"
+                      iconClassName="w-12 h-12"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1 flex flex-col justify-center">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h1 className="font-display-expressive text-[26px] leading-tight text-[var(--md-sys-color-on-surface)] truncate">
+                          {track.title}
+                        </h1>
+                        <button
+                          type="button"
+                          onClick={handleArtistClick}
+                          className="text-[14px] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)] truncate max-w-full cursor-pointer"
+                        >
+                          {track.artist}
+                        </button>
+                      </div>
+                      <button
+                        onClick={() => void toggleFavorite(track.id)}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
+                          track.isFavorite
+                            ? "text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/15"
+                            : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
+                        }`}
+                        title="Favorite (L)"
+                      >
+                        <Icon name={track.isFavorite ? "round_favorite" : "round_favorite_border"} className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="mt-3">
+                      {prefs.seekbarStyle === "waveform" ? (
+                        <WaveformSeekbar
+                          trackId={track.id}
+                          positionMs={playback.positionMs}
+                          durationMs={duration}
+                          seekEpoch={playback.seekEpoch}
+                          onSeekCommit={(ms) => void seek(ms)}
+                        />
+                      ) : (
+                        <WavySeekbar
+                          trackId={track.id}
+                          positionMs={playback.positionMs}
+                          durationMs={duration}
+                          isPlaying={playback.isPlaying}
+                          seekEpoch={playback.seekEpoch}
+                          onSeekCommit={(ms) => void seek(ms)}
+                        />
+                      )}
+                      <div className="grid grid-cols-3 items-center mt-0.5 text-[11px] tabular-nums text-[var(--md-sys-color-on-surface-variant)]">
+                        <span>{formatTime(playback.positionMs)}</span>
+                        <button
+                          onClick={() => setAudioInfoOpen(true)}
+                          className="text-center font-medium opacity-75 hover:opacity-100 hover:text-[var(--md-sys-color-primary)] cursor-pointer truncate"
+                        >
+                          {chip || ""}
+                        </button>
+                        <button onClick={toggleRemainingTime} className="text-right cursor-pointer">
+                          {showRemainingTime ? `-${formatTime(Math.max(0, duration - playback.positionMs))}` : formatTime(duration)}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Weighted 3-pill transport */}
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        onClick={() => void skipPrevious()}
+                        className="h-11 flex-1 rounded-full bg-[var(--md-sys-color-secondary-container)]/85 hover:bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-center justify-center cursor-pointer"
+                        aria-label="Previous"
+                      >
+                        <Icon name="rounded_skip_previous_filled" className="w-6 h-6" />
+                      </button>
+                      <button
+                        onClick={() => void togglePlayback()}
+                        className="h-11 flex-[1.45] rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] flex items-center justify-center cursor-pointer shadow-md hover:brightness-110"
+                        aria-label={playback.isPlaying ? "Pause" : "Play"}
+                      >
+                        <Icon name={playback.isPlaying ? "rounded_pause_filled" : "rounded_play_arrow_filled"} className="w-6 h-6" />
+                      </button>
+                      <button
+                        onClick={() => void skipNext()}
+                        className="h-11 flex-1 rounded-full bg-[var(--md-sys-color-secondary-container)]/85 hover:bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] flex items-center justify-center cursor-pointer"
+                        aria-label="Next"
+                      >
+                        <Icon name="rounded_skip_next_filled" className="w-6 h-6" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Vertical M3E Volume slider on right edge of Classic hero card */}
+                  <div className="hidden sm:flex flex-col items-center justify-between h-[156px] w-9 py-1.5 rounded-full bg-[var(--md-sys-color-surface-container-highest)]/65 shrink-0">
+                    <span className="text-[9.5px] font-bold tabular-nums opacity-75">
+                      {playback.isMuted ? "0" : Math.round(playback.volume * 100)}
+                    </span>
+                    <div className="relative h-24 w-4 flex items-center justify-center">
+                      <div className="-rotate-90 w-24 flex items-center">
+                        <M3Slider
+                          min={0}
+                          max={1}
+                          step={0.01}
+                          value={playback.isMuted ? 0 : playback.volume}
+                          onChange={(v) => void setVolume(v)}
+                          className="w-24"
+                        />
+                      </div>
+                    </div>
+                    <button onClick={() => void toggleMute()} className="cursor-pointer opacity-80 hover:opacity-100" title="Mute (M)">
+                      <Icon name="rounded_volume_down" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Bottom-Left Synced Lyrics Card */}
+                <div
+                  className="flex-1 min-h-0 rounded-[28px] overflow-hidden m3-surface-transition"
+                  style={{
+                    backgroundColor:
+                      backdropMode === "plain"
+                        ? "var(--md-sys-color-surface-container-low)"
+                        : "color-mix(in srgb, var(--md-sys-color-surface-container) 82%, transparent)",
+                  }}
+                >
+                  <LyricsPane />
+                </div>
+              </div>
+
+              {/* Right Column: Persistent Docked Next Up Queue Panel */}
+              <div className="hidden lg:flex flex-col min-h-0 rounded-[28px] bg-[var(--md-sys-color-surface-container)]/85 border border-[var(--md-sys-color-outline-variant)]/15 overflow-hidden m3-surface-transition">
+                <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)]/12 shrink-0">
+                  <div>
+                    <h2 className="font-display-expressive text-[18px] leading-tight text-[var(--md-sys-color-on-surface)]">
+                      Next Up
+                    </h2>
+                    <span className="text-[11px] opacity-65">{queueTracks.length} queued</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => void toggleShuffle()}
+                      className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                        playback.shuffle
+                          ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                          : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
+                      }`}
+                      title="Shuffle (Ctrl+S)"
+                    >
+                      <Icon name="rounded_shuffle" className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => void cycleRepeat()}
+                      className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
+                        playback.repeatMode !== "off"
+                          ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                          : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
+                      }`}
+                      title={`Repeat: ${playback.repeatMode} (Ctrl+R)`}
+                    >
+                      <Icon name={playback.repeatMode === "one" ? "rounded_repeat_one" : "rounded_repeat"} className="w-4 h-4" />
+                    </button>
+                    {queueTracks.length > 0 && (
+                      <button
+                        onClick={() => clearQueue()}
+                        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-error)] hover:bg-[var(--md-sys-color-error-container)]/35 cursor-pointer"
+                        title="Clear queue"
+                      >
+                        <Icon name="rounded_delete" className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-2.5 flex flex-col gap-1">
+                  {queueTracks.map((qt, qi) => {
+                    const active = qt.id === track.id;
+                    return (
+                      <button
+                        key={`${qt.id}-${qi}`}
+                        onClick={() => void playTrack(qt.id, queueIds)}
+                        className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-full text-left transition-all cursor-pointer ${
+                          active
+                            ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] shadow-sm"
+                            : "hover:bg-[var(--md-sys-color-on-surface)]/7 text-[var(--md-sys-color-on-surface)]"
+                        }`}
+                      >
+                        <Artwork artHash={qt.artHash} artVersion={qt.artVersion} className="w-10 h-10 rounded-[12px] shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] font-semibold truncate leading-tight">{qt.title}</div>
+                          <div className="text-[11px] opacity-70 truncate leading-tight mt-0.5">{qt.artist}</div>
+                        </div>
+                        <span className="text-[10.5px] tabular-nums opacity-60 pr-1 shrink-0">{formatTime(qt.durationMs)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : (
           <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center px-8 pb-7 pt-1 overflow-hidden">
             {/* Persistent Player Column */}
             <motion.div
@@ -674,6 +925,7 @@ export const NowPlayingOverlay: React.FC = () => {
               </div>
             </motion.div>
           </div>
+          )}
 
           <AudioInfoSheet open={audioInfoOpen} onClose={() => setAudioInfoOpen(false)} track={track} />
           <ConnectDeviceSheet open={devicesOpen} onClose={() => setDevicesOpen(false)} />

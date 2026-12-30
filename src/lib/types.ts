@@ -82,6 +82,8 @@ export type MiniPlayerStyle = "floating" | "docked";
 export type MiniPlayerProgressStyle = "line" | "fill" | "ring";
 export type SeekbarStyle = "wavy" | "waveform" | "flat";
 export type PlayPauseShapeStyle = "spinning_cookie" | "cookie" | "rounded_square";
+export type PlayerLayoutMode = "immersive" | "classic";
+export type FullscreenBackdropMode = "ambient" | "split" | "plain";
 export type PreviousBehavior = "restart_or_prev" | "always_prev";
 export type ReplayGainMode = "off" | "track" | "album";
 export type VisualizerStyle = "bars" | "wave";
@@ -170,6 +172,8 @@ export interface AppPreferences {
   miniPlayerProgressStyle: MiniPlayerProgressStyle;
   seekbarStyle: SeekbarStyle;
   playPauseShapeStyle: PlayPauseShapeStyle;
+  playerLayoutMode?: PlayerLayoutMode;
+  fullscreenBackdropMode?: FullscreenBackdropMode;
   homeSectionsOrder: HomeSectionId[];
   homeSectionsHidden: HomeSectionId[];
   // Music Management

@@ -1,8 +1,10 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { invoke } from "@tauri-apps/api/core";
 import { usePlayerStore } from "../store/usePlayerStore";
 import { Artwork } from "./Artwork";
 import { Icon } from "./Icon";
+import { M3Slider } from "./M3Slider";
 
 /**
  * Lifted, ultra-clean Android Material 3 Expressive Floating Mini Player ("Now Bar"):
@@ -17,6 +19,10 @@ export const MiniPlayer: React.FC = () => {
     togglePlayback,
     skipNext,
     skipPrevious,
+    toggleShuffle,
+    cycleRepeat,
+    setVolume,
+    toggleMute,
     toggleFavorite,
     setPlayerExpanded,
     queueOpen,
@@ -104,8 +110,22 @@ export const MiniPlayer: React.FC = () => {
         </div>
       </button>
 
-      {/* Right: Clean, airy transport + Heart + Queue */}
+      {/* Right: Clean, airy transport + Heart + Queue (plus desktop volume/shuffle/repeat on Docked bar) */}
       <div className="flex items-center gap-1 shrink-0 relative z-10">
+        {!isFloating && (
+          <button
+            onClick={() => void toggleShuffle()}
+            className={`hidden md:flex w-8 h-8 rounded-full items-center justify-center transition-all cursor-pointer ${
+              playback.shuffle
+                ? "text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/14"
+                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
+            }`}
+            title="Shuffle (Ctrl+S)"
+          >
+            <Icon name="rounded_shuffle" className="w-4 h-4" />
+          </button>
+        )}
+
         <button
           onClick={() => void skipPrevious()}
           className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface)]/80 hover:bg-[var(--md-sys-color-on-surface)]/10 active:scale-90 transition-all cursor-pointer"
@@ -136,6 +156,20 @@ export const MiniPlayer: React.FC = () => {
           <Icon name="rounded_skip_next_filled" className="w-5 h-5" />
         </button>
 
+        {!isFloating && (
+          <button
+            onClick={() => void cycleRepeat()}
+            className={`hidden md:flex w-8 h-8 rounded-full items-center justify-center transition-all cursor-pointer ${
+              playback.repeatMode !== "off"
+                ? "text-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary)]/14"
+                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
+            }`}
+            title={`Repeat: ${playback.repeatMode} (Ctrl+R)`}
+          >
+            <Icon name={playback.repeatMode === "one" ? "rounded_repeat_one" : "rounded_repeat"} className="w-4 h-4" />
+          </button>
+        )}
+
         <button
           onClick={() => void toggleFavorite(track.id)}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer ml-0.5 ${
@@ -148,6 +182,32 @@ export const MiniPlayer: React.FC = () => {
           <Icon name={track.isFavorite ? "round_favorite" : "round_favorite_border"} className="w-[18px] h-[18px]" />
         </button>
 
+        {!isFloating && (
+          <div className="hidden lg:flex items-center gap-1.5 mx-1.5 px-2 h-8 rounded-full bg-[var(--md-sys-color-surface-container-highest)]/50">
+            <button onClick={() => void toggleMute()} className="cursor-pointer opacity-75 hover:opacity-100" title="Mute (M)">
+              <Icon name="rounded_volume_down" className="w-4 h-4" />
+            </button>
+            <M3Slider
+              min={0}
+              max={1}
+              step={0.01}
+              value={playback.isMuted ? 0 : playback.volume}
+              onChange={(v) => void setVolume(v)}
+              className="w-20"
+            />
+          </div>
+        )}
+
+        {!isFloating && (
+          <button
+            onClick={() => void invoke("toggle_widget")}
+            className="hidden md:flex w-8 h-8 rounded-full items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10 cursor-pointer"
+            title="Toggle Mini-Widget (Ctrl+Shift+M)"
+          >
+            <Icon name="rounded_monitoring" className="w-4 h-4" />
+          </button>
+        )}
+
         <button
           onClick={() => setQueueOpen(!queueOpen)}
           className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90 cursor-pointer ${
@@ -156,7 +216,7 @@ export const MiniPlayer: React.FC = () => {
               : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/10"
           }`}
           aria-label="Queue"
-          title="Next up"
+          title="Next up (Ctrl+Q)"
         >
           <Icon name="rounded_queue_music" className="w-[18px] h-[18px]" />
         </button>

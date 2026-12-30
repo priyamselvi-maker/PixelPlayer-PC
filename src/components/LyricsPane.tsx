@@ -502,9 +502,14 @@ export const LyricsPane: React.FC<LyricsPaneProps> = ({ compact = false }) => {
                       <span>
                         {line.words.map((w, wi) => {
                           const lit = playback.positionMs >= w.startMs;
+                          const needsSpace =
+                            wi < line.words!.length - 1 &&
+                            !/\s$/.test(w.text) &&
+                            !/^\s/.test(line.words![wi + 1].text);
                           return (
                             <span key={wi} style={{ opacity: isActive ? (lit ? 1 : 0.45) : 1 }}>
-                              {w.text}{" "}
+                              {w.text}
+                              {needsSpace ? " " : ""}
                             </span>
                           );
                         })}

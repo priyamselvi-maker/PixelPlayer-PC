@@ -160,10 +160,20 @@ export const HomeView: React.FC = () => {
         {/* 1. Minimal Hero Header + Animated Cosmic Swirl Organic Collage */}
         <section className="relative flex items-center justify-between gap-6 min-h-[168px] mb-6 pt-2">
           <div className="relative z-10 flex flex-col items-start">
-            <h1 className="font-display-expressive text-[58px] sm:text-[68px] leading-[0.86] text-[var(--md-sys-color-on-surface)] tracking-[-0.03em]">
-              <span className="block">Your</span>
-              <span className="block text-[var(--md-sys-color-primary)]">Mix</span>
-            </h1>
+            <div className="flex items-center gap-4">
+              <h1 className="font-display-expressive text-[58px] sm:text-[68px] leading-[0.86] text-[var(--md-sys-color-on-surface)] tracking-[-0.03em]">
+                <span className="block">Your</span>
+                <span className="block text-[var(--md-sys-color-primary)]">Mix</span>
+              </h1>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={shuffleDaily}
+                className="w-12 h-12 rounded-full active:rounded-2xl flex items-center justify-center bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg hover:brightness-110 transition-all cursor-pointer shrink-0 mt-1"
+                title="Shuffle Your Mix"
+              >
+                <Icon name="rounded_shuffle" className="w-5 h-5" />
+              </motion.button>
+            </div>
             <p className="text-[13.5px] font-medium text-[var(--md-sys-color-on-surface-variant)] mt-2.5">
               Today&apos;s mix for you
             </p>
@@ -186,16 +196,6 @@ export const HomeView: React.FC = () => {
               </div>
             </div>
           )}
-
-          {/* Single circular expressive Shuffle button */}
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={shuffleDaily}
-            className="relative z-10 w-14 h-14 rounded-full active:rounded-2xl flex items-center justify-center bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-lg hover:brightness-110 transition-all cursor-pointer shrink-0"
-            title="Shuffle Your Mix"
-          >
-            <Icon name="rounded_shuffle" className="w-6 h-6" />
-          </motion.button>
         </section>
 
         {/* 2. Single Unified DAILY MIX Playable Card */}
@@ -207,8 +207,14 @@ export const HomeView: React.FC = () => {
                 "color-mix(in srgb, var(--md-sys-color-primary-container) 34%, var(--md-sys-color-surface-container))",
             }}
           >
-            {/* Vibrant HCT-tinted Header */}
-            <div className="px-6 pt-5 pb-3.5 flex items-center justify-between gap-4">
+            {/* Vibrant HCT-tinted Gradient Header Band */}
+            <div
+              className="px-6 pt-5 pb-4 mb-2 flex items-center justify-between gap-4"
+              style={{
+                background:
+                  "linear-gradient(125deg, color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent) 0%, color-mix(in srgb, var(--md-sys-color-tertiary) 14%, transparent) 55%, transparent 100%)",
+              }}
+            >
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="font-display-expressive text-[24px] tracking-tight text-[var(--md-sys-color-on-surface)]">

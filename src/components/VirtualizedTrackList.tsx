@@ -1,16 +1,20 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Track } from "../lib/types";
 import { usePlayerStore } from "../store/usePlayerStore";
 import { formatAudioChip, formatTime } from "../lib/utils";
 import { Artwork } from "./Artwork";
 import { Icon } from "./Icon";
+import { TrackContextMenu, type TrackContextMenuState } from "./TrackContextMenu";
+
+const listScrollOffsets = new Map<string, number>();
 
 interface VirtualizedTrackListProps {
   tracks: Track[];
   queueIds?: number[];
   onRemoveAt?: (index: number) => void;
   emptyText?: string;
+  scrollKey?: string;
 }
 
 export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
@@ -18,6 +22,7 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
   queueIds,
   onRemoveAt,
   emptyText = "No tracks found.",
+  scrollKey,
 }) => {
   const parentRef = useRef<HTMLDivElement>(null);
   const {
@@ -30,11 +35,19 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
     addSongsToPlaylist,
     createPlaylist,
     setEditingTrackId,
+    setCoverPickerTrackId,
     prefs,
   } = usePlayerStore();
 
   const [menuTrackId, setMenuTrackId] = useState<number | null>(null);
+  const [ctxMenu, setCtxMenu] = useState<TrackContextMenuState | null>(null);
   const effectiveQueue = queueIds ?? tracks.map((t) => t.id);
+
+  useEffect(() => {
+    if (!scrollKey || !parentRef.current) return;
+    const saved = listScrollOffsets.get(scrollKey) ?? 0;
+    if (saved > 0) parentRef.current.scrollTop = saved;
+  }, [scrollKey]);
 
   const rowVirtualizer = useVirtualizer({
     count: tracks.length,
@@ -53,7 +66,14 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
   }
 
   return (
-    <div ref={parentRef} className="h-full overflow-y-auto no-scrollbar pr-1 pb-32">
+    <>
+    <div
+      ref={parentRef}
+      onScroll={(e) => {
+        if (scrollKey) listScrollOffsets.set(scrollKey, e.currentTarget.scrollTop);
+      }}
+      className="h-full overflow-y-auto no-scrollbar pr-1 pb-32"
+    >
       <div
         className="relative w-full"
         style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
@@ -100,6 +120,10 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
               onClick={() => {
                 setMenuTrackId(null);
                 void playTrack(t.id, effectiveQueue);
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setCtxMenu({ track: t, x: e.clientX, y: e.clientY, queueIds: effectiveQueue });
               }}
               className={`flex items-center gap-3 px-4 cursor-pointer transition-colors group m3-surface-transition ${
                 menuTrackId === t.id ? "z-30" : "z-0"
@@ -245,5 +269,11 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
         })}
       </div>
     </div>
+    <TrackContextMenu
+      menu={ctxMenu}
+      onClose={() => setCtxMenu(null)}
+      onFetchCover={(trackId) => setCoverPickerTrackId(trackId)}
+    />
+    </>
   );
 };

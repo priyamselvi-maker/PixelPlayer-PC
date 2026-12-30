@@ -209,6 +209,7 @@ export const SearchView: React.FC = () => {
             </h3>
             <div className="flex-1 min-h-0">
               <VirtualizedTrackList
+                scrollKey="search:tracks"
                 tracks={matchedTracks}
                 emptyText={`No songs match “${searchQuery}”.`}
               />

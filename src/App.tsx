@@ -23,7 +23,10 @@ import { FpsOverlay } from "./components/FpsOverlay";
 import { ExternalDropOverlay } from "./components/ExternalDropOverlay";
 import { VisualizerScreen } from "./components/VisualizerScreen";
 import { DesktopWidget } from "./components/DesktopWidget";
+import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { CoverPickerModal } from "./components/CoverPickerModal";
 import { Icon } from "./components/Icon";
+import { invoke } from "@tauri-apps/api/core";
 import { usePlayerStore } from "./store/usePlayerStore";
 
 const isWidgetWindow =
@@ -49,6 +52,10 @@ export default function App() {
     setSleepTimerMinutes,
     setupWizardOpen,
     setSetupWizardOpen,
+    shortcutsOpen,
+    setShortcutsOpen,
+    coverPickerTrackId,
+    setCoverPickerTrackId,
     coverBatchProgress,
     showToast,
     toast,
@@ -101,13 +108,42 @@ export default function App() {
     };
   }, [sleepTimerEndsAt, setSleepTimerMinutes, showToast]);
 
-  // Global keyboard shortcuts: Space (play/pause), Ctrl+K (Search), F11 (StandBy), Esc (close topmost overlay)
+  // Global desktop keyboard shortcuts (PixelPlayerDesktop v1.2.0 parity)
   useEffect(() => {
     if (isWidgetWindow) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (mod && key === "k") {
         e.preventDefault();
         setRoute("search");
+        return;
+      }
+      if ((mod && e.key === "/") || e.key === "F1") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        st.setShortcutsOpen(!st.shortcutsOpen);
+        return;
+      }
+      if (mod && e.shiftKey && key === "m") {
+        e.preventDefault();
+        void invoke("toggle_widget");
+        return;
+      }
+      if ((mod && key === "q") || (e.altKey && key === "q")) {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        st.setQueueOpen(!st.queueOpen);
+        return;
+      }
+      if (e.altKey && e.key === "ArrowLeft") {
+        e.preventDefault();
+        usePlayerStore.getState().navigateBack();
+        return;
+      }
+      if (e.altKey && e.key === "ArrowRight") {
+        e.preventDefault();
+        usePlayerStore.getState().navigateForward();
         return;
       }
       if (e.key === "F11") {
@@ -117,6 +153,8 @@ export default function App() {
       }
       if (e.key === "Escape") {
         const st = usePlayerStore.getState();
+        if (st.shortcutsOpen) { st.setShortcutsOpen(false); return; }
+        if (st.coverPickerTrackId != null) { st.setCoverPickerTrackId(null); return; }
         if (st.setupWizardOpen) { st.setSetupWizardOpen(false); return; }
         if (st.transitionEditingTrackId != null) { st.setTransitionEditingTrackId(null); return; }
         if (st.editingTrackId != null) { st.setEditingTrackId(null); return; }
@@ -134,6 +172,61 @@ export default function App() {
           target.tagName === "SELECT" ||
           target.isContentEditable)
       ) return;
+      if (mod && e.key === "ArrowRight") {
+        e.preventDefault();
+        void usePlayerStore.getState().skipNext();
+        return;
+      }
+      if (mod && e.key === "ArrowLeft") {
+        e.preventDefault();
+        void usePlayerStore.getState().skipPrevious();
+        return;
+      }
+      if (mod && e.key === "ArrowUp") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        void st.setVolume(Math.min(1, +(st.playback.volume + 0.05).toFixed(2)));
+        return;
+      }
+      if (mod && e.key === "ArrowDown") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        void st.setVolume(Math.max(0, +(st.playback.volume - 0.05).toFixed(2)));
+        return;
+      }
+      if (mod && !e.shiftKey && key === "s") {
+        e.preventDefault();
+        void usePlayerStore.getState().toggleShuffle();
+        return;
+      }
+      if (mod && !e.shiftKey && key === "r") {
+        e.preventDefault();
+        void usePlayerStore.getState().cycleRepeat();
+        return;
+      }
+      if (!mod && !e.altKey && e.key === "ArrowRight") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        void st.seek(Math.min(st.playback.durationMs || st.playback.positionMs + 5000, st.playback.positionMs + 5000));
+        return;
+      }
+      if (!mod && !e.altKey && e.key === "ArrowLeft") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        void st.seek(Math.max(0, st.playback.positionMs - 5000));
+        return;
+      }
+      if (!mod && !e.altKey && key === "m") {
+        e.preventDefault();
+        void usePlayerStore.getState().toggleMute();
+        return;
+      }
+      if (!mod && !e.altKey && key === "l") {
+        e.preventDefault();
+        const st = usePlayerStore.getState();
+        if (st.playback.trackId != null) void st.toggleFavorite(st.playback.trackId);
+        return;
+      }
       if (e.code === "Space") {
         e.preventDefault();
         void togglePlayback();
@@ -230,6 +323,8 @@ export default function App() {
       <UpdateDialog />
       <StandByOverlay />
       <VisualizerScreen />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <CoverPickerModal trackId={coverPickerTrackId} onClose={() => setCoverPickerTrackId(null)} />
       <FpsOverlay />
       <ExternalDropOverlay />
 

@@ -89,20 +89,21 @@
 }
 
 @keyframes pp-marquee {
-  0%, 18% { transform: translateX(0%); }
-  52%, 68% { transform: translateX(calc(-100% + 260px)); }
+  0%, 28% { transform: translateX(0%); }
+  58%, 74% { transform: translateX(calc(-100% + 260px)); }
   100% { transform: translateX(0%); }
 }
 .pp-marquee-wrap {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
-  mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 93%, transparent 100%);
+  mask-image: linear-gradient(to right, black 0%, black 93%, transparent 100%);
 }
 .pp-marquee-text {
   display: inline-block;
   white-space: nowrap;
   padding-right: 16px;
-  animation: pp-marquee 14s ease-in-out infinite;
+  transform: translateX(0%);
+  animation: pp-marquee 16s ease-in-out 2s infinite;
 }
 
 /* Cosmic Swirl ambient organic drift (60fps GPU transform) */

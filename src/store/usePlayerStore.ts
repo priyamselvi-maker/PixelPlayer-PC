@@ -61,6 +61,8 @@ export const DEFAULT_PREFS: AppPreferences = {
   miniPlayerProgressStyle: "line",
   seekbarStyle: "wavy",
   playPauseShapeStyle: "spinning_cookie",
+  playerLayoutMode: "immersive",
+  fullscreenBackdropMode: "ambient",
   homeSectionsOrder: DEFAULT_HOME_ORDER,
   homeSectionsHidden: [],
   onlineServices: {
@@ -192,6 +194,10 @@ interface PlayerStore {
   visualizerScreenOpen: boolean;
   editingTrackId: number | null;
   transitionEditingTrackId: number | null;
+  coverPickerTrackId: number | null;
+  shortcutsOpen: boolean;
+  navHistory: NavRoute[];
+  navIndex: number;
   setupWizardOpen: boolean;
   queueOpen: boolean;
   lyricsDockOpen: boolean;
@@ -272,6 +278,10 @@ interface PlayerStore {
   setVisualizerScreenOpen: (open: boolean) => void;
   setEditingTrackId: (id: number | null) => void;
   setTransitionEditingTrackId: (id: number | null) => void;
+  setCoverPickerTrackId: (id: number | null) => void;
+  setShortcutsOpen: (open: boolean) => void;
+  navigateBack: () => void;
+  navigateForward: () => void;
   setSetupWizardOpen: (open: boolean) => void;
   setAvailableUpdate: (info: AppUpdateInfo | null) => void;
   checkForUpdates: (manual?: boolean) => Promise<void>;
@@ -511,6 +521,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   visualizerScreenOpen: false,
   editingTrackId: null,
   transitionEditingTrackId: null,
+  coverPickerTrackId: null,
+  shortcutsOpen: false,
+  navHistory: ["home"],
+  navIndex: 0,
   setupWizardOpen: false,
   queueOpen: false,
   lyricsDockOpen: false,
@@ -831,7 +845,28 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
     }
   },
 
-  setRoute: (route) => set({ route }),
+  setRoute: (route) =>
+    set((s) => {
+      if (s.route === route) return s;
+      const sliced = s.navHistory.slice(0, s.navIndex + 1);
+      const next = [...sliced, route];
+      if (next.length > 40) next.shift();
+      return { route, navHistory: next, navIndex: next.length - 1 };
+    }),
+  navigateBack: () =>
+    set((s) => {
+      if (s.navIndex <= 0) return s;
+      const navIndex = s.navIndex - 1;
+      return { navIndex, route: s.navHistory[navIndex] };
+    }),
+  navigateForward: () =>
+    set((s) => {
+      if (s.navIndex >= s.navHistory.length - 1) return s;
+      const navIndex = s.navIndex + 1;
+      return { navIndex, route: s.navHistory[navIndex] };
+    }),
+  setCoverPickerTrackId: (coverPickerTrackId) => set({ coverPickerTrackId }),
+  setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setLibraryTab: (libraryTab) => set({ libraryTab, detailView: null }),
   setDetailView: (detailView) => set({ detailView }),
   toggleRail: () => set((s) => ({ railExpanded: !s.railExpanded })),

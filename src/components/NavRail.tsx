@@ -16,6 +16,8 @@ export const NavRail: React.FC = () => {
   const {
     route,
     setRoute,
+    libraryTab,
+    setLibraryTab,
     railExpanded,
     toggleRail,
     themeMode,
@@ -104,6 +106,43 @@ export const NavRail: React.FC = () => {
             );
           })}
         </nav>
+
+        {/* Quick Access shortcuts when expanded (desktop convenience inspired by PixelPlayerDesktop) */}
+        {railExpanded && (
+          <div className="mt-3 pt-3 border-t border-[var(--md-sys-color-outline-variant)]/15 flex flex-col gap-0.5 px-1">
+            <span className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]/70">
+              Quick Access
+            </span>
+            {(
+              [
+                { tab: "favorites", label: "Liked", icon: "round_favorite" },
+                { tab: "albums", label: "Albums", icon: "rounded_album" },
+                { tab: "artists", label: "Artists", icon: "rounded_artist" },
+                { tab: "playlists", label: "Playlists", icon: "rounded_playlist_play" },
+                { tab: "folders", label: "Folders", icon: "rounded_folder" },
+              ] as const
+            ).map((q) => {
+              const active = route === "library" && libraryTab === q.tab;
+              return (
+                <button
+                  key={q.tab}
+                  onClick={() => {
+                    setLibraryTab(q.tab);
+                    setRoute("library");
+                  }}
+                  className={`h-8.5 px-3 rounded-full flex items-center gap-2.5 text-[12.5px] transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[var(--md-sys-color-secondary-container)]/80 text-[var(--md-sys-color-on-secondary-container)] font-semibold"
+                      : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-on-surface)]/6 hover:text-[var(--md-sys-color-on-surface)]"
+                  }`}
+                >
+                  <Icon name={q.icon} className="w-4 h-4 shrink-0 opacity-80" />
+                  <span className="truncate">{q.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Bottom: Pinned Settings + Minimal Theme Icon Toggle */}

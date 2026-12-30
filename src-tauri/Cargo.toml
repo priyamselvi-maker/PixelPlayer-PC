@@ -1,9 +1,9 @@
 [package]
 name = "pixelplayer-pc"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 license = "GPL-3.0"
-description = "Native Windows desktop port of PixelPlayer (Material 3 Expressive)"
+description = "PixelPlayer PC (Pixel Player for Windows) — Native desktop music player built with Rust & Tauri v2"
 
 [lib]
 name = "pixelplayer_pc_lib"

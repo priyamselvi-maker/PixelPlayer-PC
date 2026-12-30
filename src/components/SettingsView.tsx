@@ -11,10 +11,12 @@ import type {
   CoverFetchLogEntry,
   DbStats,
   DeviceCapabilities,
+  FullscreenBackdropMode,
   HomeSectionId,
   MiniPlayerProgressStyle,
   MiniPlayerStyle,
   PaletteStyle,
+  PlayerLayoutMode,
   PlayPauseShapeStyle,
   PreviousBehavior,
   ReleaseCheckResult,
@@ -186,6 +188,8 @@ export const SettingsView: React.FC = () => {
   const [updateResult, setUpdateResult] = useState<ReleaseCheckResult | null>(null);
   const [updateErr, setUpdateErr] = useState<string | null>(null);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [crashReports, setCrashReports] = useState<{ id: string; timestampMs: number; appVersion: string; message: string; location: string; backtrace: string }[]>([]);
+  const [contributors, setContributors] = useState<{ login: string; avatarUrl: string; htmlUrl: string; contributions: number }[]>([]);
 
   const isLight = themeMode === "light";
 
@@ -206,10 +210,14 @@ export const SettingsView: React.FC = () => {
         void invoke<AudioDiagnostics>("get_audio_diagnostics").then(setDiag).catch(() => {});
         void invoke<DbStats>("get_db_stats").then(setDbStats).catch(() => {});
         void invoke<CoverFetchLogEntry[]>("get_cover_fetch_logs").then(setCoverLogs).catch(() => {});
+        void invoke<typeof crashReports>("get_crash_reports").then(setCrashReports).catch(() => {});
       };
       load();
       const t = setInterval(load, 1500);
       return () => clearInterval(t);
+    }
+    if (activeCat === "about" && contributors.length === 0) {
+      void invoke<typeof contributors>("get_repo_contributors").then(setContributors).catch(() => {});
     }
     if (activeCat === "device") {
       void invoke<DeviceCapabilities>("get_device_capabilities").then(setCaps).catch(() => {});
@@ -652,6 +660,8 @@ export const SettingsView: React.FC = () => {
               </SectionCard>
 
               <SectionCard title="Now Playing Backdrop, Shell & Icon">
+                <div className="py-2"><div className="text-[12px] opacity-75 mb-1.5">Player Layout Style</div><ChipGroup<PlayerLayoutMode> value={prefs.playerLayoutMode ?? "immersive"} onChange={(v) => updatePrefs({ playerLayoutMode: v })} options={[{ id: "immersive", label: "Immersive" }, { id: "classic", label: "Classic Split" }]} /></div>
+                <div className="py-2"><div className="text-[12px] opacity-75 mb-1.5">Fullscreen Backdrop Mode</div><ChipGroup<FullscreenBackdropMode> value={prefs.fullscreenBackdropMode ?? "ambient"} onChange={(v) => updatePrefs({ fullscreenBackdropMode: v })} options={[{ id: "ambient", label: "Ambient Blur" }, { id: "split", label: "Split Cards" }, { id: "plain", label: "Plain Surface" }]} /></div>
                 <ToggleRow label="Blurred album-art backdrop" checked={prefs.playerCoverBackdrop} onChange={(v) => updatePrefs({ playerCoverBackdrop: v })} />
                 <div className="flex items-center justify-between gap-4 py-2">
                   <span className="text-[13px]">Backdrop blur intensity ({prefs.backdropBlurIntensity}%)</span>
@@ -1013,6 +1023,40 @@ export const SettingsView: React.FC = () => {
                   )}
                 </div>
               </SectionCard>
+
+              <SectionCard title={`Crash Reports (${crashReports.length})`}>
+                {crashReports.length === 0 ? (
+                  <p className="text-[12px] opacity-70">No crash reports recorded in %APPDATA%\PixelPlayer\crash_reports.</p>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="max-h-40 overflow-y-auto no-scrollbar space-y-1.5">
+                      {crashReports.slice(0, 6).map((r) => (
+                        <div key={r.id} className="p-2.5 rounded-xl bg-[var(--md-sys-color-surface-container)] text-[11px]">
+                          <div className="font-semibold text-[var(--md-sys-color-error)] truncate">{r.message}</div>
+                          <div className="opacity-65 font-mono truncate">{r.location} · v{r.appVersion}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          navigator.clipboard?.writeText(JSON.stringify(crashReports[0], null, 2));
+                          showToast("Copied latest crash report");
+                        }}
+                        className="h-8 px-3 rounded-full text-[11px] bg-[var(--md-sys-color-surface-container-high)] cursor-pointer"
+                      >
+                        Copy Latest
+                      </button>
+                      <button
+                        onClick={() => void invoke("clear_crash_reports").then(() => { setCrashReports([]); showToast("Cleared crash reports"); })}
+                        className="h-8 px-3 rounded-full text-[11px] text-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)]/35 cursor-pointer"
+                      >
+                        Clear Reports
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </SectionCard>
             </>
           )}
 
@@ -1215,7 +1259,7 @@ export const SettingsView: React.FC = () => {
                   <div className="w-14 h-14 rounded-[16px] bg-[#EEFFE7] flex items-center justify-center text-[#26512B] text-[24px] font-bold shadow-sm">♪</div>
                   <div>
                     <div className="font-display-expressive text-[22px]">PixelPlayer PC</div>
-                    <div className="text-[12px] opacity-75">v1.1.0 · Rust + Tauri v2 + React 19</div>
+                    <div className="text-[12px] opacity-75">v1.2.0 · Built with Rust + Tauri v2 + React 19</div>
                   </div>
                 </div>
                 <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed">
@@ -1244,8 +1288,27 @@ export const SettingsView: React.FC = () => {
               </SectionCard>
               <SectionCard title="License, Credits & Privacy">
                 <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed">
-                  GPL-3.0 open-source lineage crediting <strong>PixelPlayerHQ/PixelPlayer</strong>, <strong>@theovilardo</strong>, <strong>@lostf1sh</strong>, plus Symphonia, CPAL, Lofty, Rusqlite, Material-Colors, RustFFT, Tauri, React, and Framer Motion. Zero telemetry; all optional network services are opt-in.
+                  GPL-3.0 open-source lineage crediting <strong>PixelPlayerHQ/PixelPlayer</strong>, <strong>@theovilardo</strong>, <strong>@lostf1sh</strong>, and desktop UX inspiration from <strong>adlifarizi/PixelPlayerDesktop</strong> (GPL-3.0-or-later), plus Symphonia, CPAL, Lofty, Rusqlite, Material-Colors, RustFFT, Tauri, React, and Framer Motion. Zero telemetry; all optional network services are opt-in.
                 </p>
+                {contributors.length > 0 && (
+                  <div className="mt-3 pt-3 border-t border-[var(--md-sys-color-outline-variant)]/15">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider opacity-70 mb-2">GitHub Contributors</div>
+                    <div className="flex flex-wrap gap-2">
+                      {contributors.map((c) => (
+                        <a
+                          key={c.login}
+                          href={c.htmlUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] hover:bg-[var(--md-sys-color-primary-container)] text-[11.5px] font-medium transition-colors"
+                        >
+                          <img src={c.avatarUrl} alt={c.login} className="w-5 h-5 rounded-full object-cover" />
+                          <span>@{c.login}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </SectionCard>
             </>
           )}

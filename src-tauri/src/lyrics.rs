@@ -798,20 +798,32 @@ pub fn parse_ttml(xml: &str) -> Vec<LyricLine> {
         let mut words = Vec::new();
         let mut translation: Option<String> = None;
         let mut romanization: Option<String> = None;
-        let mut text_parts = Vec::new();
+        let mut text_joined = String::new();
 
         let mut sc = body;
         while let Some(s_start) = sc.find("<span") {
-            let before = strip_xml_tags(&sc[..s_start]).trim().to_string();
+            let raw_before = &sc[..s_start];
+            let has_ws = raw_before.chars().any(|c| c.is_whitespace());
+            let before = unescape_xml(strip_xml_tags(raw_before).trim());
             if !before.is_empty() {
-                text_parts.push(before);
+                if !text_joined.is_empty() && !text_joined.ends_with(' ') {
+                    text_joined.push(' ');
+                }
+                text_joined.push_str(&before);
+                if raw_before.ends_with(|c: char| c.is_whitespace()) {
+                    text_joined.push(' ');
+                }
+            } else if has_ws && !text_joined.is_empty() && !text_joined.ends_with(' ') {
+                text_joined.push(' ');
             }
             let after_s = &sc[s_start + 5..];
             let Some(s_gt) = after_s.find('>') else { break };
             let s_attrs = &after_s[..s_gt];
             let s_body_start = &after_s[s_gt + 1..];
             let Some(s_end) = s_body_start.find("</span>") else { break };
-            let s_text = unescape_xml(strip_xml_tags(&s_body_start[..s_end]).trim());
+            let raw_span = strip_xml_tags(&s_body_start[..s_end]);
+            let s_text = unescape_xml(raw_span.trim());
+            let trailing_ws = raw_span.ends_with(|c: char| c.is_whitespace());
             sc = &s_body_start[s_end + 7..];
 
             let role = extract_xml_attr(s_attrs, "ttm:role")
@@ -832,23 +844,41 @@ pub fn parse_ttml(xml: &str) -> Vec<LyricLine> {
                 extract_xml_attr(s_attrs, "end").and_then(parse_ttml_time),
             ) {
                 if !s_text.is_empty() {
+                    let word_text = if trailing_ws {
+                        format!("{s_text} ")
+                    } else {
+                        s_text.clone()
+                    };
                     words.push(LyricWord {
                         start_ms: b,
                         end_ms: e.max(b + 20),
-                        text: s_text.clone(),
+                        text: word_text,
                     });
-                    text_parts.push(s_text);
+                    text_joined.push_str(&s_text);
+                    if trailing_ws && !text_joined.ends_with(' ') {
+                        text_joined.push(' ');
+                    }
                 }
             } else if !s_text.is_empty() {
-                text_parts.push(s_text);
+                text_joined.push_str(&s_text);
+                if trailing_ws && !text_joined.ends_with(' ') {
+                    text_joined.push(' ');
+                }
             }
         }
-        let tail = unescape_xml(strip_xml_tags(sc).trim());
+        let raw_tail = strip_xml_tags(sc);
+        let tail = unescape_xml(raw_tail.trim());
         if !tail.is_empty() {
-            text_parts.push(tail);
+            if raw_tail.starts_with(|c: char| c.is_whitespace())
+                && !text_joined.is_empty()
+                && !text_joined.ends_with(' ')
+            {
+                text_joined.push(' ');
+            }
+            text_joined.push_str(&tail);
         }
 
-        let full_text = text_parts.join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
+        let full_text = text_joined.split_whitespace().collect::<Vec<_>>().join(" ");
         if full_text.is_empty() && words.is_empty() {
             continue;
         }

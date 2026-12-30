@@ -48,7 +48,14 @@ export const TitleBar: React.FC = () => {
     playerExpanded,
     immersiveLyricsOpen,
     standbyMode,
+    navIndex,
+    navHistory,
+    navigateBack,
+    navigateForward,
+    setShortcutsOpen,
   } = usePlayerStore();
+  const canBack = navIndex > 0;
+  const canFwd = navIndex < navHistory.length - 1;
   const hideSearch = playerExpanded || immersiveLyricsOpen || standbyMode;
 
   useEffect(() => {
@@ -82,6 +89,30 @@ export const TitleBar: React.FC = () => {
           </span>
         </div>
 
+        {/* Desktop Back / Forward history arrows */}
+        {!hideSearch && (
+          <div className="flex items-center gap-0.5 ml-1 shrink-0">
+            <button
+              onClick={navigateBack}
+              disabled={!canBack}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              title="Back (Alt+←)"
+              aria-label="Navigate back"
+            >
+              <Icon name="rounded_arrow_back" className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={navigateForward}
+              disabled={!canFwd}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              title="Forward (Alt+→)"
+              aria-label="Navigate forward"
+            >
+              <Icon name="rounded_arrow_forward" className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {!hideSearch && (
           <div className="w-full max-w-[280px] ml-2">
             <div className="relative flex items-center">
@@ -113,8 +144,16 @@ export const TitleBar: React.FC = () => {
         )}
       </div>
 
-      {/* Right: Mini-widget popout + Frameless window controls */}
+      {/* Right: Shortcuts + Mini-widget popout + Frameless window controls */}
       <div className="flex items-center h-full">
+        <button
+          onClick={() => setShortcutsOpen(true)}
+          className="h-full w-9 flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] transition-colors cursor-pointer text-[12px] font-bold"
+          title="Keyboard Shortcuts (Ctrl+/ or F1)"
+          aria-label="Keyboard shortcuts"
+        >
+          ?
+        </button>
         <button
           onClick={() => void invoke("toggle_widget")}
           className="h-full w-9 flex items-center justify-center text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] hover:text-[var(--md-sys-color-on-surface)] transition-colors cursor-pointer"

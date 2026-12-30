@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
-import type { PlaybackSnapshot, ThemePair, Track } from "../lib/types";
+import type { LyricsResult, PlaybackSnapshot, ThemePair, Track } from "../lib/types";
 import { applyThemeTokens } from "../lib/utils";
 import { Artwork } from "./Artwork";
 import { Icon } from "./Icon";
@@ -14,6 +14,8 @@ export const DesktopWidget: React.FC = () => {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [playback, setPlayback] = useState<PlaybackSnapshot | null>(null);
   const [pinned, setPinned] = useState(true);
+  const [showLyrics, setShowLyrics] = useState(false);
+  const [lyrics, setLyrics] = useState<LyricsResult | null>(null);
 
   useEffect(() => {
     // Transparent root for glass rounded card
@@ -64,6 +66,25 @@ export const DesktopWidget: React.FC = () => {
       .catch(() => {});
   }, [track?.artHash]);
 
+  // Live lyric line for Mini-Widget drawer
+  useEffect(() => {
+    if (!showLyrics || !track?.id) return;
+    void invoke<LyricsResult>("get_lyrics", { trackId: track.id, forceRefresh: false })
+      .then(setLyrics)
+      .catch(() => setLyrics(null));
+  }, [showLyrics, track?.id]);
+
+  const activeLyric = (() => {
+    if (!lyrics?.isSynced || !lyrics.lines.length || !playback) return null;
+    const pos = playback.positionMs - (lyrics.offsetMs || 0);
+    let line = lyrics.lines[0]?.text ?? null;
+    for (const l of lyrics.lines) {
+      if (l.timeMs <= pos) line = l.text;
+      else break;
+    }
+    return line;
+  })();
+
   const togglePin = async () => {
     const next = !pinned;
     setPinned(next);
@@ -108,7 +129,13 @@ export const DesktopWidget: React.FC = () => {
             data-tauri-drag-region
             className="text-[11px] truncate text-[var(--md-sys-color-on-surface-variant)] mt-0.5"
           >
-            {track ? track.artist : "Ready to play"}
+            {showLyrics && activeLyric ? (
+              <span className="text-[var(--md-sys-color-primary)] font-medium">{activeLyric}</span>
+            ) : track ? (
+              track.artist
+            ) : (
+              "Ready to play"
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 mt-2">
@@ -147,6 +174,17 @@ export const DesktopWidget: React.FC = () => {
             title="Hide widget"
           >
             <Icon name="rounded_close" className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setShowLyrics((v) => !v)}
+            className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer ${
+              showLyrics
+                ? "bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-white/10"
+            }`}
+            title={showLyrics ? "Hide live lyric line" : "Show live lyric line"}
+          >
+            <Icon name="rounded_lyrics" className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => void togglePin()}

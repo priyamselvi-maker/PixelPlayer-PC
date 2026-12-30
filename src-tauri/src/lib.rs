@@ -3,6 +3,7 @@ mod audio;
 mod autoeq;
 mod backup;
 mod chapters;
+mod crash;
 mod cue;
 mod db;
 mod discord_rpc;
@@ -128,6 +129,93 @@ fn toggle_widget(app: AppHandle) {
 #[tauri::command]
 fn show_main_window(app: AppHandle) {
     show_main(&app);
+}
+
+#[tauri::command]
+fn reveal_in_explorer(path: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    if !p.exists() {
+        return Err("File not found on disk".into());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(format!("/select,{}", p.display()))
+            .spawn()
+            .map_err(|e| format!("Failed to open Explorer: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = p;
+        Err("Only supported on Windows".into())
+    }
+}
+
+#[tauri::command]
+fn get_crash_reports(state: State<'_, AppState>) -> Vec<crash::CrashReport> {
+    crash::list_reports(&state.data_dir)
+}
+
+#[tauri::command]
+fn clear_crash_reports(state: State<'_, AppState>) -> Result<usize, String> {
+    crash::clear_reports(&state.data_dir)
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RepoContributor {
+    login: String,
+    avatar_url: String,
+    html_url: String,
+    contributions: u32,
+}
+
+static CONTRIBUTORS_CACHE: Mutex<Option<Vec<RepoContributor>>> = Mutex::new(None);
+
+#[tauri::command]
+async fn get_repo_contributors() -> Result<Vec<RepoContributor>, String> {
+    if let Some(cached) = CONTRIBUTORS_CACHE.lock().clone() {
+        return Ok(cached);
+    }
+    let result = tauri::async_runtime::spawn_blocking(|| -> Result<Vec<RepoContributor>, String> {
+        let client = reqwest::blocking::Client::builder()
+            .user_agent("PixelPlayer-PC/1.2.0 (https://github.com/priyamselvi-maker/PixelPlayer-PC)")
+            .timeout(Duration::from_secs(8))
+            .build()
+            .map_err(|e| format!("HTTP client error: {e}"))?;
+        let resp = client
+            .get("https://api.github.com/repos/priyamselvi-maker/PixelPlayer-PC/contributors?per_page=12")
+            .header("Accept", "application/vnd.github+json")
+            .send()
+            .map_err(|e| format!("Offline: {e}"))?;
+        if !resp.status().is_success() {
+            return Err(format!("GitHub HTTP {}", resp.status().as_u16()));
+        }
+        let body: serde_json::Value = resp.json().map_err(|e| format!("Parse error: {e}"))?;
+        let mut out = Vec::new();
+        if let Some(arr) = body.as_array() {
+            for item in arr.iter().take(12) {
+                let Some(login) = item.get("login").and_then(|v| v.as_str()) else { continue };
+                let avatar_url = item.get("avatar_url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                let html_url = item.get("html_url").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                let contributions = item.get("contributions").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
+                out.push(RepoContributor {
+                    login: login.to_string(),
+                    avatar_url,
+                    html_url,
+                    contributions,
+                });
+            }
+        }
+        Ok(out)
+    })
+    .await
+    .map_err(|e| format!("Join error: {e}"))??;
+    if !result.is_empty() {
+        *CONTRIBUTORS_CACHE.lock() = Some(result.clone());
+    }
+    Ok(result)
 }
 
 // ---- Profile Avatar (Fixes Local Listener Profile bug!) ----
@@ -1647,6 +1735,7 @@ pub fn run() {
         .setup(|app| {
             let data_dir = persistence::canonical_data_dir();
             let _migrated = persistence::migrate_legacy_data_if_needed(&data_dir);
+            crash::install_hook(&data_dir);
             let db_path = data_dir.join("pixelplayer.db");
             let art_dir = data_dir.join("art");
             let _ = std::fs::create_dir_all(&art_dir);
@@ -1890,6 +1979,10 @@ pub fn run() {
             set_close_to_tray,
             toggle_widget,
             show_main_window,
+            reveal_in_explorer,
+            get_crash_reports,
+            clear_crash_reports,
+            get_repo_contributors,
             save_profile_avatar,
             clear_profile_avatar,
             has_profile_avatar,
