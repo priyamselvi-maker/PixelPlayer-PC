@@ -34,6 +34,7 @@ pnpm-debug.log*
 Thumbs.db
 desktop.ini
 
-# Temporary automation scripts
+# Temporary automation scripts & private launch drafts
 _tmp_*
 capture_screenshots.ps1
+launch-kit/

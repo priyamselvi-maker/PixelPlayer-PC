@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PixelPlayer PC — Native Windows Material 3 Music Player (Rust + Tauri)</title>
+  <meta name="description" content="PixelPlayer for Windows: a lightweight, offline-first FLAC/MP3 desktop music player built with Rust, Tauri v2, Material 3 Expressive dynamic HCT colors, f64 16-band parametric EQ, 8,850 AutoEq profiles, and synced lyrics." />
+  <meta name="keywords" content="PixelPlayer Windows, PixelPlayer PC, Material 3 Expressive music player, Rust Tauri music player, FLAC player Windows 11, AutoEq parametric EQ, synced lyrics LRCLIB" />
+  <link rel="canonical" href="https://priyamselvi-maker.github.io/PixelPlayer-PC/" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+
+  <!-- Optional: Paste your Google Search Console verification token below -->
+  <!-- <meta name="google-site-verification" content="" /> -->
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PixelPlayer PC — Native Windows Material 3 Music Player" />
+  <meta property="og:description" content="Lightweight ~7 MB native Windows music player built with Rust, Tauri v2, Symphonia, f64 16-band EQ, 8,850 AutoEq profiles, and seamless synced lyrics." />
+  <meta property="og:url" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/" />
+  <meta property="og:image" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/social-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PixelPlayer PC — Native Windows Material 3 Music Player" />
+  <meta name="twitter:description" content="Offline-first Rust + Tauri v2 audiophile music player for Windows 10/11 with Material 3 Expressive theming, AutoEq, and synced lyrics." />
+  <meta name="twitter:image" content="https://priyamselvi-maker.github.io/PixelPlayer-PC/social-preview.png" />
+
+  <!-- JSON-LD Structured Data for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PixelPlayer PC",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "MultimediaApplication",
+    "softwareVersion": "1.1.0",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "url": "https://priyamselvi-maker.github.io/PixelPlayer-PC/",
+    "downloadUrl": "https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Setup.exe",
+    "screenshot": "https://priyamselvi-maker.github.io/PixelPlayer-PC/screenshots/02-now-playing.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Native Windows desktop port of PixelPlayer built with Rust, Tauri v2, Symphonia, 16-band f64 parametric EQ, 8,850 bundled AutoEq profiles, synced lyrics, and Material 3 Expressive dynamic HCT theming."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f1215;
+      --surface: #171c21;
+      --surface-high: #20272e;
+      --primary: #82dbd7;
+      --on-primary: #062b2a;
+      --mint: #b4f2b9;
+      --text: #eef3f5;
+      --muted: rgba(232, 240, 244, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 65% 45% at 80% 6%, rgba(130, 219, 215, 0.18), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 15% 10%, rgba(180, 242, 185, 0.12), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+    .brand img { width: 38px; height: 38px; border-radius: 11px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 46px; padding: 0 24px; border-radius: 999px;
+      font-weight: 650; font-size: 14.5px; transition: transform 150ms ease, filter 150ms ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-tonal { background: var(--surface-high); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { height: 36px; padding: 0 16px; font-size: 13px; }
+    .hero { text-align: center; padding: 68px 0 44px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(180, 242, 185, 0.12); border: 1px solid rgba(180, 242, 185, 0.28);
+      color: var(--mint); font-size: 12.5px; font-weight: 700; margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(38px, 6vw, 66px); line-height: 1.02; letter-spacing: -0.03em;
+      font-weight: 800; margin-bottom: 18px;
+      background: linear-gradient(125deg, #fff 0%, #d4f4f1 55%, var(--mint) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lead { max-width: 700px; margin: 0 auto 30px; font-size: clamp(16px, 2vw, 19px); color: var(--muted); }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
+    .note { font-size: 12.5px; color: rgba(232, 240, 244, 0.54); }
+    .hero-shot {
+      margin: 42px auto 0; max-width: 980px; border-radius: 26px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
+    }
+    .hero-shot img { display: block; width: 100%; height: auto; }
+    section { padding: 56px 0; }
+    h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 10px; text-align: center; }
+    .sub { text-align: center; color: var(--muted); margin-bottom: 34px; font-size: 15.5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .feature {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 24px;
+    }
+    .feature h3 { font-size: 18px; margin-bottom: 8px; color: #fff; }
+    .feature p { font-size: 14px; color: var(--muted); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 12px; cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .shot-card:hover { transform: translateY(-3px); border-color: rgba(130, 219, 215, 0.45); }
+    .shot-card img { width: 100%; display: block; border-radius: 14px; }
+    .shot-card span { display: block; padding: 10px 6px 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); text-align: center; }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
+      z-index: 50; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 16px; border: 1px solid var(--border); }
+    footer {
+      border-top: 1px solid var(--border); padding: 34px 0 48px;
+      text-align: center; color: var(--muted); font-size: 13.5px;
+    }
+    footer a { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <img src="favicon.png" alt="PixelPlayer logo" />
+        <span>PixelPlayer PC</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.1.0">Releases</a>
+        <a class="btn btn-tonal btn-sm" href="https://github.com/priyamselvi-maker/PixelPlayer-PC">★ Star on GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">● v1.1.0 · Open Source · GPL-3.0</div>
+      <h1>PixelPlayer for Windows.<br />Material 3 Expressive.</h1>
+      <p class="lead">
+        A lightweight (~7 MB) native desktop music player built with <strong>Rust</strong>, <strong>Tauri v2</strong>, and pure-Rust <strong>Symphonia + f64 DSP</strong> — bringing dynamic HCT album-art theming, 8,850 built-in AutoEq profiles, and seamless synced lyrics to Windows 10/11.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Setup.exe">⬇ Download Installer (7.0 MB)</a>
+        <a class="btn btn-tonal" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/download/v1.1.0/PixelPlayer-1.1.0-x64-Portable.exe">📦 Portable Single .exe</a>
+        <a class="btn btn-tonal" href="https://github.com/priyamselvi-maker/PixelPlayer-PC/stargazers">⭐ Star on GitHub</a>
+      </div>
+      <p class="note">Windows 10/11 (x64) · Auto-creates Desktop shortcut · Verified SHA-256 Auto-Updater · Zero telemetry</p>
+
+      <div class="hero-shot">
+        <img src="screenshots/02-now-playing.png" alt="PixelPlayer PC Now Playing screen with dynamic HCT palette and wavy seekbar" />
+      </div>
+    </header>
+
+    <section id="features">
+      <h2>Engineered for Audiophiles & Design Lovers</h2>
+      <p class="sub">No bloated Chromium bundle. Just pure Rust audio precision and silky Material 3 Expressive motion.</p>
+      <div class="grid-3">
+        <div class="feature">
+          <h3>Pure-Rust Symphonia &amp; CPAL</h3>
+          <p>Gapless playback, FLAC/MP3/WAV/M4A/ALAC/OGG/OPUS decoding, monotonic epoch skipping, and &lt;80 ms instant pause micro-fades.</p>
+        </div>
+        <div class="feature">
+          <h3>f64 Parametric EQ + 8,850 AutoEq</h3>
+          <p>10-band Graphic EQ, 16-band Parametric EQ with interactive curve, Crossfeed, Night Mode compressor, SOLA pitch lock, and LUFS scanner.</p>
+        </div>
+        <div class="feature">
+          <h3>Floating Synced Lyrics</h3>
+          <p>TTML word-by-word, local .lrc, embedded tags, and 3-pass LRCLIB matching with live ±0.5s sync offset and seamless ambient blur.</p>
+        </div>
+        <div class="feature">
+          <h3>5-Provider Auto-Cover Engine</h3>
+          <p>Concurrently searches iTunes IN, iTunes US, Deezer, JioSaavn, and MusicBrainz CAA to automatically fetch verified square official artwork.</p>
+        </div>
+        <div class="feature">
+          <h3>Dynamic HCT Theming</h3>
+          <p>Cohesive Material 3 Expressive tonal palettes extracted live from album art with embedded Google Sans Flex and Genre Variable fonts.</p>
+        </div>
+        <div class="feature">
+          <h3>Encrypted Vault &amp; Auto-Updater</h3>
+          <p>Persistent %APPDATA%\PixelPlayer storage, Windows DPAPI encrypted API key vault, SMTC media keys, System Tray, and SHA-256 verified updates.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2>Screenshots</h2>
+      <p class="sub">Click any view to enlarge.</p>
+      <div class="gallery">
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/01-home-your-mix.png" alt="Home Your Mix" /><span>Home — Your Mix &amp; Cosmic Swirl</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/03-lyrics-immersive.png" alt="Seamless Floating Lyrics" /><span>Seamless Floating Synced Lyrics</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/04-equalizer.png" alt="Equalizer and DSP" /><span>10-Band, Parametric EQ &amp; AutoEq</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/05-library-search.png" alt="Search Genre Cards" /><span>Search &amp; Expressive Genre Cards</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/06-stats-recaps.png" alt="Listening Stats and Recaps" /><span>Listening Stats &amp; Shareable Cards</span></div>
+        <div class="shot-card" onclick="openBox(this)"><img src="screenshots/07-settings.png" alt="Settings Hub" /><span>11-Category Settings Hub</span></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>PixelPlayer PC</strong> is an independent community Windows desktop port inspired by
+        <a href="https://github.com/PixelPlayerHQ/PixelPlayer">PixelPlayerHQ/PixelPlayer</a>
+        (credits to <strong>@theovilardo</strong> &amp; <strong>@lostf1sh</strong>).
+      </p>
+      <p style="margin-top: 8px;">
+        Licensed under <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/blob/main/LICENSE">GPL-3.0</a> ·
+        <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC">GitHub Repository</a> ·
+        <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/issues">Report an Issue</a>
+      </p>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script>
+    function openBox(el) {
+      document.getElementById("lightbox-img").src = el.querySelector("img").src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+  </script>
+</body>
+</html>

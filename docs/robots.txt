@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://priyamselvi-maker.github.io/PixelPlayer-PC/sitemap.xml
