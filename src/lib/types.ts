@@ -473,6 +473,29 @@ export interface CoverFetchLogEntry {
   atMs: number;
 }
 
+export interface AppUpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  hasUpdate: boolean;
+  releaseNotes: string;
+  publishedAt: string;
+  htmlUrl: string;
+  setupName: string | null;
+  setupUrl: string | null;
+  sumsUrl: string | null;
+}
+
+export interface PersistedBootstrap {
+  dataDir: string;
+  preferencesJson: string | null;
+  eqJson: string | null;
+  sessionJson: string | null;
+  setupCompleted: boolean;
+  folderCount: number;
+  trackCount: number;
+  secretMasks: Record<string, string>;
+}
+
 export interface ReleaseCheckResult {
   latestTag: string;
   publishedAt: string;

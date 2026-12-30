@@ -9,7 +9,7 @@
 *An offline-first, audiophile-grade Windows music player built with **Rust**, **Tauri v2**, **Symphonia**, and **Google Material 3 Expressive** dynamic HCT theming.*
 
 <p>
-  <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Version-v1.0.0-6C4FF5?style=for-the-badge" alt="Version v1.0.0" /></a>
+  <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Version-v1.1.0-6C4FF5?style=for-the-badge" alt="Version v1.1.0" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Platform Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/Built%20with-Rust%20%2B%20Tauri%20v2-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="Rust + Tauri v2" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-2EA043?style=for-the-badge" alt="GPL-3.0 License" />
@@ -90,20 +90,20 @@
 - **Zero-click multi-provider cover art:** Concurrently queries **iTunes IN**, **iTunes US**, **Deezer**, **JioSaavn**, and **MusicBrainz / Cover Art Archive**, consensus-scores title + duration + artist, verifies true square aspect (`>= 400×400`), stores protected overrides never overwritten by rescans, and runs automatically on startup, watched-folder drops, and on Play.
 
 ### 🪟 Windows Native & Optional Services
-- **Windows integration:** **SMTC** hardware media keys & lock-screen overlay, **System Tray** controls, **Close to Tray**, live WASAPI output disconnect pause, optional **Discord Rich Presence**, **`.pxpl` v3/v4** Android backup import/export, and loopback automation IPC (`127.0.0.1:47391`).
+- **Windows integration:** **SMTC** hardware media keys & lock-screen overlay, **System Tray** controls, **Close to Tray**, live WASAPI output disconnect pause, optional **Discord Rich Presence**, **`.pxpl` v3/v4** Android backup import/export, canonical **`%APPDATA%\PixelPlayer`** persistent storage, **Windows DPAPI encrypted API key vault** (`vault.bin`), **automatic Desktop shortcut** on install, and a **built-in SHA-256 verified GitHub Auto-Updater**.
 - **Opt-in self-hosted & online services:** Local-first by default, with optional toggles for **Navidrome / Subsonic**, **Jellyfin**, **ListenBrainz** (offline queue), **Radio Browser**, and **11 AI providers**.
 
 ---
 
 ## Download & Install
 
-Grab the latest release from [**GitHub Releases (`v1.0.0`)**](https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.0.0):
+Grab the latest release from [**GitHub Releases (`v1.1.0`)**](https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.1.0):
 
 | Artifact | Best For | Notes |
 | --- | --- | --- |
-| **`PixelPlayer-1.0.0-x64-Portable.exe`** | Zero-install portable use | **100% self-contained single executable** — fonts, icons, AutoEq profiles, and UI are embedded inside. Copy anywhere and run. |
-| **`PixelPlayer-1.0.0-x64-Setup.exe`** | Standard Windows install | Single-file NSIS installer with Start Menu shortcut & uninstaller. |
-| **`SHA256SUMS.txt`** | Checksum verification | Verify with `Get-FileHash <file> -Algorithm SHA256`. |
+| **`PixelPlayer-1.1.0-x64-Setup.exe`** | Recommended Windows install | Single-file NSIS installer — **automatically creates a Desktop shortcut**, upgrades cleanly in place, and preserves `%APPDATA%\PixelPlayer`. |
+| **`PixelPlayer-1.1.0-x64-Portable.exe`** | Zero-install portable use | **100% self-contained single executable** — shares `%APPDATA%\PixelPlayer` seamlessly with the installed app. |
+| **`SHA256SUMS.txt`** | Checksum verification | Verified automatically by the built-in Auto-Updater (`Get-FileHash <file> -Algorithm SHA256`). |
 
 > **Requirement:** Windows 10/11 (x64) with Microsoft Edge WebView2 Runtime (pre-installed on Windows 11).
 

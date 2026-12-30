@@ -9,6 +9,7 @@ import { EqualizerView } from "./components/EqualizerView";
 import { DiscoveryView } from "./components/DiscoveryView";
 import { StatsRecapView } from "./components/StatsRecapView";
 import { SetupWizardOverlay } from "./components/SetupWizardOverlay";
+import { UpdateDialog } from "./components/UpdateDialog";
 import { SettingsView } from "./components/SettingsView";
 import { MiniPlayer } from "./components/MiniPlayer";
 import { NowPlayingOverlay } from "./components/NowPlayingOverlay";
@@ -226,6 +227,7 @@ export default function App() {
       <TagEditorModal />
       <TransitionEditorSheet />
       <SetupWizardOverlay open={setupWizardOpen} onClose={() => setSetupWizardOpen(false)} />
+      <UpdateDialog />
       <StandByOverlay />
       <VisualizerScreen />
       <FpsOverlay />

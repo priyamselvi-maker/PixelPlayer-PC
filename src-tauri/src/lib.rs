@@ -11,6 +11,7 @@ mod integrations;
 mod loudness;
 mod lyrics;
 mod models;
+mod persistence;
 mod playlist_io;
 mod scanner;
 mod smtc;
@@ -18,6 +19,8 @@ mod sola;
 mod stats;
 mod tagger;
 mod theme;
+mod updater;
+mod vault;
 mod watcher;
 mod waveform;
 
@@ -53,6 +56,7 @@ struct AppState {
     audio: Arc<AudioEngine>,
     themes: Arc<ThemeEngine>,
     cover_worker: Arc<artwork::AutoCoverWorker>,
+    vault: Arc<vault::SecretVault>,
     smtc: Mutex<SmtcBridge>,
     discord: Arc<discord_rpc::DiscordRpc>,
     watcher: LibraryWatcher,
@@ -182,7 +186,12 @@ fn create_recap_mix(name: String, range: String, state: State<'_, AppState>) -> 
 }
 
 #[tauri::command]
-async fn call_ai(req: integrations::AiRequest) -> Result<String, String> {
+async fn call_ai(mut req: integrations::AiRequest, state: State<'_, AppState>) -> Result<String, String> {
+    if req.api_key.trim().is_empty() || req.api_key.trim().starts_with("••••") {
+        if let Some(k) = state.vault.get_secret(&format!("ai:{}", req.provider)) {
+            req.api_key = k;
+        }
+    }
     tokio::task::spawn_blocking(move || integrations::call_ai_provider(&req))
         .await
         .map_err(|e| format!("ai join: {e}"))?
@@ -213,8 +222,13 @@ fn toggle_radio_favorite(
 }
 
 #[tauri::command]
-async fn listenbrainz_validate(token: String) -> Result<String, String> {
-    tokio::task::spawn_blocking(move || integrations::listenbrainz_validate(&token))
+async fn listenbrainz_validate(token: String, state: State<'_, AppState>) -> Result<String, String> {
+    let real_tok = if token.trim().is_empty() || token.trim().starts_with("••••") {
+        state.vault.get_secret("listenbrainz:token").unwrap_or_default()
+    } else {
+        token
+    };
+    tokio::task::spawn_blocking(move || integrations::listenbrainz_validate(&real_tok))
         .await
         .map_err(|e| format!("lb join: {e}"))?
 }
@@ -227,13 +241,21 @@ async fn listenbrainz_scrobble(
     album: String,
     state: State<'_, AppState>,
 ) -> Result<String, String> {
+    let real_tok = if token.trim().is_empty() || token.trim().starts_with("••••") {
+        state.vault.get_secret("listenbrainz:token").unwrap_or_default()
+    } else {
+        token
+    };
+    if real_tok.trim().is_empty() {
+        return Err("No ListenBrainz token configured in vault".into());
+    }
     let ts = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs() as i64;
     let db = Arc::clone(&state.db);
     tokio::task::spawn_blocking(move || {
-        match integrations::listenbrainz_scrobble(&token, &artist, &title, &album, ts) {
+        match integrations::listenbrainz_scrobble(&real_tok, &artist, &title, &album, ts) {
             Ok(()) => Ok("Scrobbled".to_string()),
             Err(e) => {
                 let _ = db.enqueue_scrobble(&artist, &title, &album, ts);
@@ -247,12 +269,17 @@ async fn listenbrainz_scrobble(
 
 #[tauri::command]
 async fn flush_scrobble_queue(token: String, state: State<'_, AppState>) -> Result<usize, String> {
+    let real_tok = if token.trim().is_empty() || token.trim().starts_with("••••") {
+        state.vault.get_secret("listenbrainz:token").unwrap_or_default()
+    } else {
+        token
+    };
     let db = Arc::clone(&state.db);
     tokio::task::spawn_blocking(move || {
         let items = db.list_queued_scrobbles()?;
         let mut sent = 0usize;
         for (id, artist, title, album, ts) in items {
-            if integrations::listenbrainz_scrobble(&token, &artist, &title, &album, ts).is_ok() {
+            if integrations::listenbrainz_scrobble(&real_tok, &artist, &title, &album, ts).is_ok() {
                 let _ = db.delete_queued_scrobble(id);
                 sent += 1;
             }
@@ -264,8 +291,13 @@ async fn flush_scrobble_queue(token: String, state: State<'_, AppState>) -> Resu
 }
 
 #[tauri::command]
-async fn subsonic_ping(server_url: String, username: String, password: String) -> Result<String, String> {
-    tokio::task::spawn_blocking(move || integrations::subsonic_ping(&server_url, &username, &password))
+async fn subsonic_ping(server_url: String, username: String, password: String, state: State<'_, AppState>) -> Result<String, String> {
+    let real_pw = if password.trim().is_empty() || password.trim().starts_with("••••") {
+        state.vault.get_secret("subsonic:password").unwrap_or_default()
+    } else {
+        password
+    };
+    tokio::task::spawn_blocking(move || integrations::subsonic_ping(&server_url, &username, &real_pw))
         .await
         .map_err(|e| format!("subsonic join: {e}"))?
 }
@@ -278,17 +310,28 @@ async fn subsonic_search(
     query: String,
     transcode_format: String,
     max_bitrate: u32,
+    state: State<'_, AppState>,
 ) -> Result<Vec<integrations::ServerTrackItem>, String> {
+    let real_pw = if password.trim().is_empty() || password.trim().starts_with("••••") {
+        state.vault.get_secret("subsonic:password").unwrap_or_default()
+    } else {
+        password
+    };
     tokio::task::spawn_blocking(move || {
-        integrations::subsonic_search_tracks(&server_url, &username, &password, &query, &transcode_format, max_bitrate)
+        integrations::subsonic_search_tracks(&server_url, &username, &real_pw, &query, &transcode_format, max_bitrate)
     })
     .await
     .map_err(|e| format!("subsonic search join: {e}"))?
 }
 
 #[tauri::command]
-async fn jellyfin_ping(server_url: String, api_key: String) -> Result<String, String> {
-    tokio::task::spawn_blocking(move || integrations::jellyfin_ping(&server_url, &api_key))
+async fn jellyfin_ping(server_url: String, api_key: String, state: State<'_, AppState>) -> Result<String, String> {
+    let real_key = if api_key.trim().is_empty() || api_key.trim().starts_with("••••") {
+        state.vault.get_secret("jellyfin:api_key").unwrap_or_default()
+    } else {
+        api_key
+    };
+    tokio::task::spawn_blocking(move || integrations::jellyfin_ping(&server_url, &real_key))
         .await
         .map_err(|e| format!("jellyfin join: {e}"))?
 }
@@ -809,6 +852,10 @@ async fn add_folder_and_scan(
 ) -> Result<ScanResult, String> {
     let folder_mode = mode.unwrap_or_else(|| "include".to_string());
     state.db.add_folder(&path, &folder_mode)?;
+    if folder_mode == "include" {
+        let _ = state.db.set_setting("setup_completed", "true");
+        let _ = persistence::save_settings_mirror(&state.data_dir, "setup_completed", "true");
+    }
     state.watcher.sync_folders(&state.db);
     let db = Arc::clone(&state.db);
     let art_dir = state.art_dir.clone();
@@ -1385,16 +1432,75 @@ async fn get_track_theme(
     .map_err(|e| format!("theme join: {e}"))
 }
 
+// ---- Canonical Persistence, Encrypted Vault & Auto-Updater ----
+
+#[tauri::command]
+fn load_all_persisted_state(state: State<'_, AppState>) -> persistence::PersistedBootstrap {
+    persistence::build_bootstrap(&state.db, &state.data_dir, state.vault.masked_map())
+}
+
+#[tauri::command]
+fn mark_setup_completed(state: State<'_, AppState>) -> Result<(), String> {
+    state.db.set_setting("setup_completed", "true")?;
+    let _ = persistence::save_settings_mirror(&state.data_dir, "setup_completed", "true");
+    Ok(())
+}
+
+#[tauri::command]
+fn vault_set_secret(key: String, value: String, state: State<'_, AppState>) -> Result<String, String> {
+    state.vault.set_secret(&key, &value)
+}
+
+#[tauri::command]
+fn vault_delete_secret(key: String, state: State<'_, AppState>) -> Result<(), String> {
+    state.vault.delete_secret(&key)
+}
+
+#[tauri::command]
+fn vault_get_masks(state: State<'_, AppState>) -> std::collections::BTreeMap<String, String> {
+    state.vault.masked_map()
+}
+
+#[tauri::command]
+async fn check_app_update() -> Result<updater::AppUpdateInfo, String> {
+    tokio::task::spawn_blocking(updater::check_latest_release)
+        .await
+        .map_err(|e| format!("update join: {e}"))?
+}
+
+#[tauri::command]
+async fn download_and_install_update(
+    setup_url: String,
+    setup_name: String,
+    sums_url: String,
+    app: AppHandle,
+) -> Result<(), String> {
+    let handle = app.clone();
+    tokio::task::spawn_blocking(move || {
+        updater::download_verify_and_launch(&handle, &setup_url, &setup_name, &sums_url)
+    })
+    .await
+    .map_err(|e| format!("install join: {e}"))??;
+    // Exit cleanly so the verified NSIS installer never hits a locked executable!
+    app.exit(0);
+    Ok(())
+}
+
 // ---- Settings ----
 
 #[tauri::command]
 fn save_setting(key: String, value_json: String, state: State<'_, AppState>) -> Result<(), String> {
-    state.db.set_setting(&key, &value_json)
+    state.db.set_setting(&key, &value_json)?;
+    let _ = persistence::save_settings_mirror(&state.data_dir, &key, &value_json);
+    Ok(())
 }
 
 #[tauri::command]
 fn load_setting(key: String, state: State<'_, AppState>) -> Result<Option<String>, String> {
-    state.db.get_setting(&key)
+    Ok(state
+        .db
+        .get_setting(&key)?
+        .or_else(|| persistence::load_settings_mirror(&state.data_dir, &key)))
 }
 
 #[tauri::command]
@@ -1486,9 +1592,8 @@ async fn check_github_updates(channel: String) -> Result<ReleaseCheckResult, Str
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .register_uri_scheme_protocol("pxart", |ctx, request| {
-            let app = ctx.app_handle();
-            let data_dir = app.path().app_data_dir().unwrap_or_default();
+        .register_uri_scheme_protocol("pxart", |_ctx, request| {
+            let data_dir = persistence::canonical_data_dir();
             let art_dir = data_dir.join("art");
             let raw_path = request.uri().path().trim_start_matches('/');
             let hash = raw_path.split('?').next().unwrap_or("").trim();
@@ -1540,12 +1645,22 @@ pub fn run() {
             }
         })
         .setup(|app| {
-            let data_dir = app.path().app_data_dir().expect("failed to resolve app data dir");
+            let data_dir = persistence::canonical_data_dir();
+            let _migrated = persistence::migrate_legacy_data_if_needed(&data_dir);
             let db_path = data_dir.join("pixelplayer.db");
             let art_dir = data_dir.join("art");
             let _ = std::fs::create_dir_all(&art_dir);
 
             let db = Arc::new(Database::open(&db_path).expect("failed to open sqlite db"));
+            let vault = Arc::new(vault::SecretVault::open(&data_dir));
+
+            // One-time scrub moving any plaintext legacy API keys/tokens into DPAPI vault.bin
+            if let Ok(Some(raw_prefs)) = db.get_setting("preferences") {
+                if let Some(scrubbed) = vault::migrate_plaintext_prefs_secrets(&vault, &raw_prefs) {
+                    let _ = db.set_setting("preferences", &scrubbed);
+                    let _ = persistence::save_settings_mirror(&data_dir, "preferences", &scrubbed);
+                }
+            }
             let audio = Arc::new(AudioEngine::new());
             let themes = Arc::new(ThemeEngine::new());
 
@@ -1577,6 +1692,7 @@ pub fn run() {
                 audio: Arc::clone(&audio),
                 themes,
                 cover_worker: Arc::clone(&cover_worker),
+                vault: Arc::clone(&vault),
                 smtc,
                 discord: Arc::new(discord_rpc::DiscordRpc::new()),
                 watcher,
@@ -1891,6 +2007,13 @@ pub fn run() {
             get_default_theme,
             get_seed_theme,
             get_track_theme,
+            load_all_persisted_state,
+            mark_setup_completed,
+            vault_set_secret,
+            vault_delete_secret,
+            vault_get_masks,
+            check_app_update,
+            download_and_install_update,
             save_setting,
             load_setting,
             get_db_stats,

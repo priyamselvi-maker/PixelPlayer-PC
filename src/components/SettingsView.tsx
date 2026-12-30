@@ -145,6 +145,11 @@ export const SettingsView: React.FC = () => {
     setRoute,
     setSetupWizardOpen,
     ipcLog,
+    dataDir,
+    secretMasks,
+    saveSecret,
+    deleteSecret,
+    checkForUpdates,
     tracks,
     playTrack,
     seek,
@@ -153,6 +158,8 @@ export const SettingsView: React.FC = () => {
   const [activeCat, setActiveCat] = useState<CategoryId>("appearance");
   const [filterQuery, setFilterQuery] = useState("");
   const [aiTab, setAiTab] = useState<"provider" | "params">("provider");
+  const [aiKeyDraft, setAiKeyDraft] = useState("");
+  const [lbTokenDraft, setLbTokenDraft] = useState("");
 
   // Backup state
   const [backupReport, setBackupReport] = useState<BackupImportReport | null>(null);
@@ -832,7 +839,39 @@ export const SettingsView: React.FC = () => {
                       ]}
                     />
                   </div>
-                  <label className="flex flex-col gap-1"><span className="opacity-70">API Key (stored locally in SQLite)</span><input type="password" value={prefs.aiConfig.apiKey} onChange={(e) => updatePrefs({ aiConfig: { ...prefs.aiConfig, apiKey: e.target.value } })} placeholder="Paste key when ready for Slice 5B…" className="h-9 px-3 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] outline-none" /></label>
+                  <div className="flex flex-col gap-1">
+                    <span className="opacity-70">
+                      API Key (encrypted via Windows DPAPI){secretMasks[`ai:${prefs.aiConfig.provider}`] ? ` · Saved: ${secretMasks[`ai:${prefs.aiConfig.provider}`]}` : ""}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="password"
+                        value={aiKeyDraft}
+                        onChange={(e) => setAiKeyDraft(e.target.value)}
+                        placeholder={secretMasks[`ai:${prefs.aiConfig.provider}`] || "Paste API key to save encrypted…"}
+                        className="flex-1 h-9 px-3 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] outline-none"
+                      />
+                      <button
+                        onClick={() => {
+                          if (!aiKeyDraft.trim()) return;
+                          void saveSecret(`ai:${prefs.aiConfig.provider}`, aiKeyDraft)
+                            .then((m) => { setAiKeyDraft(""); showToast(`Saved encrypted key (${m})`); })
+                            .catch((e) => showToast(String(e)));
+                        }}
+                        className="h-9 px-3.5 rounded-full text-[11.5px] font-semibold bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] cursor-pointer"
+                      >
+                        Save
+                      </button>
+                      {secretMasks[`ai:${prefs.aiConfig.provider}`] && (
+                        <button
+                          onClick={() => void deleteSecret(`ai:${prefs.aiConfig.provider}`).then(() => showToast("Removed encrypted key"))}
+                          className="h-9 px-3 rounded-full text-[11.5px] bg-[var(--md-sys-color-surface-container-high)] cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <label className="flex flex-col gap-1"><span className="opacity-70">Model Name</span><input type="text" value={prefs.aiConfig.model} onChange={(e) => updatePrefs({ aiConfig: { ...prefs.aiConfig, model: e.target.value } })} className="h-9 px-3 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] outline-none" /></label>
                   <label className="flex flex-col gap-1"><span className="opacity-70">Base URL (optional)</span><input type="text" value={prefs.aiConfig.baseUrl} onChange={(e) => updatePrefs({ aiConfig: { ...prefs.aiConfig, baseUrl: e.target.value } })} placeholder="http://localhost:11434/v1" className="h-9 px-3 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] outline-none" /></label>
                 </div>
@@ -1115,23 +1154,42 @@ export const SettingsView: React.FC = () => {
                 <div className="flex flex-wrap gap-2 mt-2.5">
                   <input
                     type="password"
-                    value={prefs.listenBrainzToken ?? ""}
-                    onChange={(e) => updatePrefs({ listenBrainzToken: e.target.value })}
-                    placeholder="ListenBrainz User Token"
+                    value={lbTokenDraft}
+                    onChange={(e) => setLbTokenDraft(e.target.value)}
+                    placeholder={secretMasks["listenbrainz:token"] || "ListenBrainz User Token (DPAPI vault)"}
                     className="flex-1 min-w-[180px] h-9 px-3.5 rounded-full text-[12px] bg-[var(--md-sys-color-surface-container-highest)] outline-none"
                   />
                   <button
-                    onClick={() => void invoke<string>("listenbrainz_validate", { token: prefs.listenBrainzToken ?? "" }).then((u) => showToast(`Verified ListenBrainz: ${u}`)).catch((e) => showToast(String(e)))}
+                    onClick={() => {
+                      if (!lbTokenDraft.trim()) return;
+                      void saveSecret("listenbrainz:token", lbTokenDraft)
+                        .then((m) => { setLbTokenDraft(""); showToast(`Saved ListenBrainz token (${m})`); })
+                        .catch((e) => showToast(String(e)));
+                    }}
+                    className="h-9 px-3.5 rounded-full text-[12px] font-semibold bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] cursor-pointer"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => void invoke<string>("listenbrainz_validate", { token: lbTokenDraft }).then((u) => showToast(`Verified ListenBrainz: ${u}`)).catch((e) => showToast(String(e)))}
                     className="h-9 px-4 rounded-full text-[12px] font-semibold bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] cursor-pointer"
                   >
                     Verify Token
                   </button>
                   <button
-                    onClick={() => void invoke<number>("flush_scrobble_queue", { token: prefs.listenBrainzToken ?? "" }).then((n) => showToast(`Flushed ${n} queued scrobbles`)).catch((e) => showToast(String(e)))}
+                    onClick={() => void invoke<number>("flush_scrobble_queue", { token: lbTokenDraft }).then((n) => showToast(`Flushed ${n} queued scrobbles`)).catch((e) => showToast(String(e)))}
                     className="h-9 px-3.5 rounded-full text-[12px] bg-[var(--md-sys-color-surface-container-high)] cursor-pointer"
                   >
                     Flush Queue
                   </button>
+                  {secretMasks["listenbrainz:token"] && (
+                    <button
+                      onClick={() => void deleteSecret("listenbrainz:token").then(() => showToast("Cleared ListenBrainz token"))}
+                      className="h-9 px-3 rounded-full text-[12px] bg-[var(--md-sys-color-surface-container-high)] cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
               </SectionCard>
 
@@ -1157,17 +1215,24 @@ export const SettingsView: React.FC = () => {
                   <div className="w-14 h-14 rounded-[16px] bg-[#EEFFE7] flex items-center justify-center text-[#26512B] text-[24px] font-bold shadow-sm">♪</div>
                   <div>
                     <div className="font-display-expressive text-[22px]">PixelPlayer PC</div>
-                    <div className="text-[12px] opacity-75">v1.0.0 · Rust + Tauri v2 + React 19</div>
+                    <div className="text-[12px] opacity-75">v1.1.0 · Rust + Tauri v2 + React 19</div>
                   </div>
                 </div>
                 <p className="text-[12px] text-[var(--md-sys-color-on-surface-variant)] leading-relaxed">
                   Offline-first Windows desktop port of PixelPlayer with Material 3 Expressive dynamic HCT theming, pure-Rust Symphonia/Opus/CPAL audio &amp; f64 DSP.
                 </p>
+                {dataDir && (
+                  <div className="mt-2.5 px-3 py-2 rounded-xl bg-[var(--md-sys-color-surface-container)] text-[11px] font-mono opacity-80 truncate">
+                    Persistent Data: {dataDir}
+                  </div>
+                )}
               </SectionCard>
-              <SectionCard title="Updates">
-                <div className="mb-2"><ChipGroup<"stable" | "alpha"> value={prefs.updateChannel} onChange={(v) => updatePrefs({ updateChannel: v })} options={[{ id: "stable", label: "Stable" }, { id: "alpha", label: "Alpha" }]} /></div>
-                <ToggleRow label="Automatic daily update checks" desc="Off by default for offline privacy" checked={prefs.autoCheckUpdates} onChange={(v) => updatePrefs({ autoCheckUpdates: v })} />
-                <button disabled={checkingUpdates} onClick={() => void handleCheckUpdates()} className="mt-2 h-8 px-4 rounded-full text-[12px] font-semibold bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] cursor-pointer disabled:opacity-50">{checkingUpdates ? "Checking GitHub…" : "Check GitHub Releases"}</button>
+              <SectionCard title="Updates (Built-In GitHub Auto-Updater)">
+                <ToggleRow label="Automatically check for updates on launch" desc="Silently checks GitHub Releases 5s after startup and verifies SHA-256 checksums before installing" checked={prefs.autoCheckUpdates} onChange={(v) => updatePrefs({ autoCheckUpdates: v })} />
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <button onClick={() => void checkForUpdates(true)} className="h-9 px-5 rounded-full text-[12px] font-semibold bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] cursor-pointer">Check for Updates</button>
+                  <button disabled={checkingUpdates} onClick={() => void handleCheckUpdates()} className="h-9 px-4 rounded-full text-[12px] font-medium bg-[var(--md-sys-color-surface-container-high)] cursor-pointer disabled:opacity-50">{checkingUpdates ? "Checking…" : "View Upstream Android Releases"}</button>
+                </div>
                 {updateErr && <div className="mt-2 text-[11px] text-[var(--md-sys-color-error)]">{updateErr}</div>}
                 {updateResult && (
                   <div className="mt-2.5 p-3 rounded-xl bg-[var(--md-sys-color-surface-container)] text-[11px]">

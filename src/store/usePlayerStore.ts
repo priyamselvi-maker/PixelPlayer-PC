@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type {
   AppPreferences,
+  AppUpdateInfo,
   AudioBookmark,
   BuiltinEqPreset,
   CornerRadiusPreset,
@@ -17,6 +18,7 @@ import type {
   MiniPlayerStyle,
   NavRoute,
   PaletteStyle,
+  PersistedBootstrap,
   PersistedPlaybackSession,
   PlaybackSnapshot,
   PlaylistSummary,
@@ -129,7 +131,7 @@ export const DEFAULT_PREFS: AppPreferences = {
   showFpsOverlay: false,
   discordRpcEnabled: false,
   updateChannel: "stable",
-  autoCheckUpdates: false,
+  autoCheckUpdates: true,
   aiConfig: {
     provider: "gemini",
     apiKey: "",
@@ -225,6 +227,10 @@ interface PlayerStore {
   sleepTimerEndsAt: number | null;
   sleepEndOfTrack: boolean;
   ipcLog: IpcTimingEntry[];
+  hydrated: boolean;
+  dataDir: string;
+  secretMasks: Record<string, string>;
+  availableUpdate: AppUpdateInfo | null;
 
   coverBatchProgress: { done: number; total: number; updated: number; skipped: number; title: string; finished: boolean } | null;
   // Equalizer
@@ -267,6 +273,10 @@ interface PlayerStore {
   setEditingTrackId: (id: number | null) => void;
   setTransitionEditingTrackId: (id: number | null) => void;
   setSetupWizardOpen: (open: boolean) => void;
+  setAvailableUpdate: (info: AppUpdateInfo | null) => void;
+  checkForUpdates: (manual?: boolean) => Promise<void>;
+  saveSecret: (key: string, value: string) => Promise<string>;
+  deleteSecret: (key: string) => Promise<void>;
   setQueueOpen: (open: boolean) => void;
   setLyricsDockOpen: (open: boolean) => void;
   setSearchQuery: (q: string) => void;
@@ -372,6 +382,7 @@ const initialPlayback: PlaybackSnapshot = {
 };
 
 let listenersRegistered = false;
+let isHydrated = false;
 let sessionSaveTimer: ReturnType<typeof setTimeout> | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 let eqSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -445,11 +456,18 @@ function mirrorsFromPrefs(p: AppPreferences) {
 }
 
 function persistPrefs(p: AppPreferences): void {
-  void invoke("save_setting", { key: "preferences", valueJson: JSON.stringify(p) }).catch(() => {});
+  if (!isHydrated) return;
+  // Never write raw API keys or tokens into plaintext preferences JSON!
+  const sanitized: AppPreferences = {
+    ...p,
+    listenBrainzToken: "",
+    aiConfig: { ...p.aiConfig, apiKey: "" },
+  };
+  void invoke("save_setting", { key: "preferences", valueJson: JSON.stringify(sanitized) }).catch(() => {});
 }
 
 function scheduleSaveSession(get: () => PlayerStore): void {
-  if (sessionSaveTimer) return;
+  if (!isHydrated || sessionSaveTimer) return;
   sessionSaveTimer = setTimeout(() => {
     sessionSaveTimer = null;
     const s = get();
@@ -510,6 +528,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   sleepTimerEndsAt: null,
   sleepEndOfTrack: false,
   ipcLog: [],
+  hydrated: false,
+  dataDir: "",
+  secretMasks: {},
+  availableUpdate: null,
 
   coverBatchProgress: null,
   eq: DEFAULT_EQ,
@@ -539,25 +561,54 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   toast: null,
 
   init: async () => {
-    try {
-      const rawPrefs = await invoke<string | null>("load_setting", { key: "preferences" });
-      const parsed = rawPrefs ? mergePrefs(JSON.parse(rawPrefs) as Partial<AppPreferences>) : DEFAULT_PREFS;
-      set({ ...mirrorsFromPrefs(parsed), railExpanded: parsed.defaultRailExpanded });
-      applyPrefsToDomAndRust(parsed);
-    } catch {
+    // 1. Rust-authoritative single-shot hydration from %APPDATA%\PixelPlayer
+    let boot: PersistedBootstrap | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        boot = await invoke<PersistedBootstrap>("load_all_persisted_state");
+        break;
+      } catch (err) {
+        if (String(err).includes("state not managed") && attempt < 4) {
+          await new Promise((r) => setTimeout(r, 200));
+        } else {
+          break;
+        }
+      }
+    }
+
+    if (boot) {
+      try {
+        const parsed = boot.preferencesJson
+          ? mergePrefs(JSON.parse(boot.preferencesJson) as Partial<AppPreferences>)
+          : DEFAULT_PREFS;
+        set({
+          ...mirrorsFromPrefs(parsed),
+          railExpanded: parsed.defaultRailExpanded,
+          dataDir: boot.dataDir,
+          secretMasks: boot.secretMasks ?? {},
+          setupWizardOpen: false,
+        });
+        applyPrefsToDomAndRust(parsed);
+      } catch {
+        applyPrefsToDomAndRust(DEFAULT_PREFS);
+      }
+
+      try {
+        if (boot.eqJson) {
+          const parsedEq = { ...DEFAULT_EQ, ...(JSON.parse(boot.eqJson) as Partial<EqSettings>) };
+          set({ eq: parsedEq });
+          void invoke("update_eq_settings", { settings: parsedEq }).catch(() => {});
+        }
+      } catch {
+        // keep flat
+      }
+    } else {
       applyPrefsToDomAndRust(DEFAULT_PREFS);
     }
 
-    try {
-      const rawEq = await invoke<string | null>("load_setting", { key: "eq_settings" });
-      if (rawEq) {
-        const parsedEq = { ...DEFAULT_EQ, ...(JSON.parse(rawEq) as Partial<EqSettings>) };
-        set({ eq: parsedEq });
-        void invoke("update_eq_settings", { settings: parsedEq }).catch(() => {});
-      }
-    } catch {
-      // keep flat
-    }
+    // Unlock persistence writes strictly AFTER Rust hydration finishes so defaults can NEVER overwrite!
+    isHydrated = true;
+    set({ hydrated: true });
 
     try {
       const st = get();
@@ -771,6 +822,13 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
         }
       });
     }
+
+    // Silent background GitHub release check 5s after launch when enabled (ON by default)
+    if (get().prefs.autoCheckUpdates) {
+      setTimeout(() => {
+        void get().checkForUpdates(false);
+      }, 5000);
+    }
   },
 
   setRoute: (route) => set({ route }),
@@ -784,6 +842,37 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   setEditingTrackId: (editingTrackId) => set({ editingTrackId }),
   setTransitionEditingTrackId: (transitionEditingTrackId) => set({ transitionEditingTrackId }),
   setSetupWizardOpen: (setupWizardOpen) => set({ setupWizardOpen }),
+  setAvailableUpdate: (availableUpdate) => set({ availableUpdate }),
+  checkForUpdates: async (manual = false) => {
+    try {
+      const info = await invoke<AppUpdateInfo>("check_app_update");
+      if (info.hasUpdate) {
+        set({ availableUpdate: info });
+      } else if (manual) {
+        get().showToast(`You're on the latest version (v${info.currentVersion})`);
+      }
+    } catch (e) {
+      if (manual) get().showToast(String(e));
+    }
+  },
+  saveSecret: async (key, value) => {
+    const masked = await invoke<string>("vault_set_secret", { key, value });
+    set((s) => {
+      const next = { ...s.secretMasks };
+      if (masked) next[key] = masked;
+      else delete next[key];
+      return { secretMasks: next };
+    });
+    return masked;
+  },
+  deleteSecret: async (key) => {
+    await invoke("vault_delete_secret", { key });
+    set((s) => {
+      const next = { ...s.secretMasks };
+      delete next[key];
+      return { secretMasks: next };
+    });
+  },
   setQueueOpen: (queueOpen) => set({ queueOpen }),
   setLyricsDockOpen: (lyricsDockOpen) => set({ lyricsDockOpen }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
@@ -923,6 +1012,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   updateEq: (eq) => {
     set({ eq });
     void invoke("update_eq_settings", { settings: eq }).catch(() => {});
+    if (!isHydrated) return;
     if (eqSaveTimer) clearTimeout(eqSaveTimer);
     eqSaveTimer = setTimeout(() => {
       void invoke("save_setting", { key: "eq_settings", valueJson: JSON.stringify(get().eq) }).catch(() => {});

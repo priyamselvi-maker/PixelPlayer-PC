@@ -2,6 +2,15 @@
 
 All notable changes to **PixelPlayer PC** will be documented in this file.
 
+## [1.1.0] — 2026-12-30
+
+### Added & Fixed
+- **Canonical Persistent Local Storage (`%APPDATA%\PixelPlayer`):** Unified data folder shared identically across the installed app, portable `.exe`, and all future updates, with safe one-time migration from legacy `com.pixelplayer.pc` directories and crash-safe atomic `settings.json` mirroring alongside SQLite.
+- **Rust-Authoritative Startup Hydration:** Added `load_all_persisted_state()` and a strict `hydrated` write guard so default frontend values can never overwrite saved folders, playlists, or preferences on cold boot. Setup never reappears once completed or once a music folder exists.
+- **Windows DPAPI Encrypted Secret Vault (`vault.bin`):** Stores all 11 AI Provider API keys, ListenBrainz token, and Navidrome/Subsonic/Jellyfin credentials encrypted via Windows `CryptProtectData`/`CryptUnprotectData` bound to your Windows user account—never plaintext JSON or `localStorage`. Settings UI shows masked previews (`••••••••1234`) with Save/Replace/Clear controls.
+- **Automatic Desktop Shortcut & In-Place Upgrades (NSIS):** `PixelPlayer-1.1.0-x64-Setup.exe` now automatically creates `PixelPlayer.lnk` on the Desktop and Start Menu, closes any running instance before upgrading, and preserves `%APPDATA%\PixelPlayer` completely untouched.
+- **Built-In GitHub Auto-Updater:** Checks `priyamselvi-maker/PixelPlayer-PC` Releases automatically on launch (toggleable in **Settings → About**), shows an expressive M3E update dialog with release notes, downloads the latest NSIS installer with live progress, strictly verifies its **SHA-256 checksum** against `SHA256SUMS.txt`, and upgrades cleanly in place.
+
 ## [1.0.0] — 2026-12-30
 
 Initial public release of **PixelPlayer PC** — a native Windows 10/11 desktop port of Android [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) built with Rust, Tauri v2, and Material 3 Expressive.

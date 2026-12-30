@@ -127,6 +127,7 @@ export const SetupWizardOverlay: React.FC<SetupWizardOverlayProps> = ({ open: is
                   <button
                     onClick={() => {
                       updatePrefs({ hasCompletedSetup: true });
+                      void import("@tauri-apps/api/core").then(({ invoke }) => invoke("mark_setup_completed")).catch(() => {});
                       onClose();
                     }}
                     className="h-10 px-8 rounded-full text-[13px] font-semibold bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] shadow-md cursor-pointer"
