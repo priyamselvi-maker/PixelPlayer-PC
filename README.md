@@ -9,7 +9,7 @@
 *An offline-first, audiophile-grade Windows music player built with **Rust**, **Tauri v2**, **Symphonia**, and **Google Material 3 Expressive** dynamic HCT theming.*
 
 <p>
-  <a href="https://github.com/<your-username>/PixelPlayer-PC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Version-v1.0.0-6C4FF5?style=for-the-badge" alt="Version v1.0.0" /></a>
+  <a href="https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Version-v1.0.0-6C4FF5?style=for-the-badge" alt="Version v1.0.0" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Platform Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/Built%20with-Rust%20%2B%20Tauri%20v2-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="Rust + Tauri v2" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-2EA043?style=for-the-badge" alt="GPL-3.0 License" />
@@ -97,7 +97,7 @@
 
 ## Download & Install
 
-Grab the latest release from [**GitHub Releases (`v1.0.0`)**](https://github.com/<your-username>/PixelPlayer-PC/releases/tag/v1.0.0):
+Grab the latest release from [**GitHub Releases (`v1.0.0`)**](https://github.com/priyamselvi-maker/PixelPlayer-PC/releases/tag/v1.0.0):
 
 | Artifact | Best For | Notes |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ Grab the latest release from [**GitHub Releases (`v1.0.0`)**](https://github.com
 
 ```powershell
 # Prerequisites: Git, Rust (x86_64-pc-windows-msvc), VS C++ Build Tools, Node.js 20+, WebView2
-git clone https://github.com/<your-username>/PixelPlayer-PC.git
+git clone https://github.com/priyamselvi-maker/PixelPlayer-PC.git
 cd PixelPlayer-PC
 npm install
 

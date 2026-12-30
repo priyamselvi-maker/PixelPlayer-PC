@@ -12,7 +12,7 @@ Thank you for helping improve **PixelPlayer PC**!
    - **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 11)
 2. Clone the repository and install dependencies:
    ```powershell
-   git clone https://github.com/<your-username>/PixelPlayer-PC.git
+   git clone https://github.com/priyamselvi-maker/PixelPlayer-PC.git
    cd PixelPlayer-PC
    npm install
    ```
