@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PixelPlayer",
+  "version": "1.0.0",
+  "identifier": "com.pixelplayer.pc",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "PixelPlayer",
+        "width": 1220,
+        "height": 780,
+        "minWidth": 860,
+        "minHeight": 580,
+        "decorations": false,
+        "resizable": true,
+        "center": true,
+        "backgroundColor": "#141318"
+      },
+      {
+        "label": "widget",
+        "title": "PixelPlayer Mini",
+        "url": "index.html?view=widget",
+        "width": 356,
+        "height": 116,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; img-src 'self' asset: http://asset.localhost pxart: http://pxart.localhost https: data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "category": "Music",
+    "publisher": "PixelPlayer Community",
+    "shortDescription": "Native Windows desktop port of PixelPlayer (Material 3 Expressive)",
+    "longDescription": "Offline-first audiophile music player for Windows built with Rust, Tauri v2, Symphonia, 16-band Parametric EQ, AutoEq, synced lyrics, multi-provider cover art, and Material 3 Expressive dynamic HCT theming.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png",
+      "icons/Square150x150Logo.png",
+      "icons/Square310x310Logo.png",
+      "icons/StoreLogo.png"
+    ]
+  }
+}

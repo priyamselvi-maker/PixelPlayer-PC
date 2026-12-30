@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to **PixelPlayer PC** will be documented in this file.
+
+## [1.0.0] — 2026-12-30
+
+Initial public release of **PixelPlayer PC** — a native Windows 10/11 desktop port of Android [PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer) built with Rust, Tauri v2, and Material 3 Expressive.
+
+### Highlights
+
+#### Pure-Rust Audiophile Audio & DSP Engine
+- Lossless & lossy decoding via **Symphonia** + pure-Rust **Opus** decoder (`FLAC`, `MP3`, `WAV`, `M4A/AAC`, `ALAC`, `OGG Vorbis`, `OPUS`, `AIFF`) outputting over **CPAL / WASAPI**.
+- **Monotonic `playback_epoch` & command coalescing** so rapid `Next`/`Prev` skipping immediately drops stale intermediate loads and starts strictly at `0:00` with zero audio bleed.
+- Sample-accurate **gapless playback**, configurable **equal-power / linear / smooth-S crossfade** (auto-clamped for short tracks), and independent **Play / Pause micro-fades** (`< 80 ms` instant pause with zero ring-buffer bleed).
+- Zero-allocation `f64` **10-band Graphic EQ**, **16-band Parametric EQ** (interactive frequency-response SVG graph with Peak, Shelf, and Pass filters), **8,850 bundled AutoEq profiles**, **Crossfeed**, **Night Mode Compressor**, **Loudness Enhancer**, **Stereo Virtualizer**, **Stereo Balance**, and soft limiter.
+- **Pitch-preserved SOLA/WSOLA time stretching** (`0.5×–2.0×`), **EBU R128 / LUFS loudness scanner**, **ReplayGain**, **Skip Silence**, **A–B Repeat**, **Sleep Timer** with 4-second fade-out, and **per-playlist / per-output-device EQ auto-switching**.
+- **Live WASAPI output disconnect detection**, standalone **Audio Visualizer** (zero overhead when closed), and **decoded waveform seekbar**.
+
+#### Material 3 Expressive Desktop UI
+- Full dynamic **Google HCT** surface theming extracted from active album artwork (Tonal Spot, Vibrant, Expressive, Fruit Salad, Dark/AMOLED/Light modes).
+- Embedded **`Google Sans Flex`** (`gflex_variable.ttf`) and **`Genre Variable`** (`genre_variable.ttf`) variable fonts with Tamil & Unicode fallback stacks.
+- **Now Playing** with single centered cover, skip-only horizontal transition, warm HCT ambient glow, **Wavy / Waveform / Flat** seekbars, and Android's weighted **3-pill Play/Pause transport morph**.
+- **Home (`Your Mix`)** with Cosmic Swirl artwork collage, Daily Mix card, Recently Played pills, Listening Stats summary, Audio Bookmarks, and customizable section layout.
+- **Virtualized 7-tab Library** (`Songs`, `Albums`, `Artists`, `Genres`, `Playlists`, `Folders`, `Favorites`), Expressive Search (`Ctrl+K`), Drag-to-Reorder **Queue Drawer**, **Floating Desktop Mini-Widget**, **StandBy Mode (`F11`)**, and **11-category Settings hub**.
+
+#### Synced Lyrics, Multi-Provider Covers & Library Tools
+- Multi-source synced lyrics (**TTML word-by-word**, local `.lrc`, embedded tags, and 3-pass scored **LRCLIB** with smart title cleaning), live **`±0.5s` / `±0.1s` per-track sync offset**, seamless **full-window floating lyrics aura** with deep multi-stop edge dissolve and progressive distance blur, **Immersive Lyrics**, and **Lyrics Studio** LRC editor.
+- **5-Provider Concurrent Auto-Cover Engine** (`iTunes IN`, `iTunes US`, `Deezer`, `Saavn`, `MusicBrainz / Cover Art Archive`) with consensus scoring, square/resolution verification, `art_overrides` persistence (never overwritten by rescans), live startup/watcher/on-play background fetching, and a Developer Options diagnostic log.
+- Built-in **`lofty` Tag & Cover Editor** (single & bulk), **CUE sheet** & chapter support, **M3U / Exportify CSV** import & export, and **`.pxpl` v3/v4** backup import/export with smart Windows path matching.
+
+#### Windows Native & Optional Services
+- **Windows SMTC** hardware media keys & lock-screen overlay, **System Tray** with quick actions, **Close to Tray**, optional **Discord Rich Presence** IPC, and loopback automation IPC (`127.0.0.1:47391`).
+- **Listening Stats & Recaps** with Canvas 2D shareable PNG card export (**Song**, **Lyric**, and **Receipt** cards).
+- Opt-in integrations (all offline-first / off by default): **Navidrome / Subsonic**, **Jellyfin**, **ListenBrainz** (with offline scrobble queue), **Radio Browser**, and **11 AI providers**.
+
+### Release Assets
+- `PixelPlayer-1.0.0-x64-Portable.exe` — Single-file self-contained portable executable (no install required).
+- `PixelPlayer-1.0.0-x64-Setup.exe` — Windows NSIS installer.
+- `SHA256SUMS.txt` — SHA-256 checksums for verification.

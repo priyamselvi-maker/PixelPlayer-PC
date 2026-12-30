@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("./assets/fonts/gflex_variable.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Genre Variable";
+  src: url("./assets/fonts/genre_variable.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Exact fallback tokens from PixelPlayer ui/theme/Color.kt (seed #6C4FF5) */
+  --md-sys-color-primary: #C8BFFF;
+  --md-sys-color-on-primary: #30285F;
+  --md-sys-color-primary-container: #473F77;
+  --md-sys-color-on-primary-container: #E5DEFF;
+  --md-sys-color-inverse-primary: #5F5791;
+  --md-sys-color-secondary: #C9C3DC;
+  --md-sys-color-on-secondary: #312E41;
+  --md-sys-color-secondary-container: #484459;
+  --md-sys-color-on-secondary-container: #E5DFF9;
+  --md-sys-color-tertiary: #ECB8CD;
+  --md-sys-color-on-tertiary: #482536;
+  --md-sys-color-tertiary-container: #613B4C;
+  --md-sys-color-on-tertiary-container: #FFD8E7;
+  --md-sys-color-background: #141318;
+  --md-sys-color-on-background: #E5E1E9;
+  --md-sys-color-surface: #141318;
+  --md-sys-color-on-surface: #E5E1E9;
+  --md-sys-color-surface-variant: #48454E;
+  --md-sys-color-on-surface-variant: #C9C5D0;
+  --md-sys-color-surface-tint: #C8BFFF;
+  --md-sys-color-inverse-surface: #E5E1E9;
+  --md-sys-color-inverse-on-surface: #312F36;
+  --md-sys-color-error: #FFB4AB;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000A;
+  --md-sys-color-on-error-container: #FFDAD6;
+  --md-sys-color-outline: #938F99;
+  --md-sys-color-outline-variant: #48454E;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-surface-bright: #3A383E;
+  --md-sys-color-surface-dim: #141318;
+  --md-sys-color-surface-container-lowest: #0E0D13;
+  --md-sys-color-surface-container-low: #1C1B20;
+  --md-sys-color-surface-container: #201F25;
+  --md-sys-color-surface-container-high: #2B292F;
+  --md-sys-color-surface-container-highest: #35343A;
+  --md-sys-color-primary-fixed: #E5DEFF;
+  --md-sys-color-primary-fixed-dim: #C8BFFF;
+  --md-sys-color-on-primary-fixed: #1B1149;
+  --md-sys-color-on-primary-fixed-variant: #473F77;
+
+  /* Shape tokens (ui/theme/Shape.kt) */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-lg-inc: 28px;
+  --radius-floating: 26px;
+  --radius-seg-group: 24px;
+  --radius-seg-row: 10px;
+  --title-wght: 750;
+  --title-wdth: 112;
+}
+
+.smooth-corners button,
+.smooth-corners .rounded-\[var\(--radius-seg-group\)\],
+.smooth-corners .rounded-\[var\(--radius-md\)\],
+.smooth-corners .rounded-\[20px\],
+.smooth-corners .rounded-\[24px\],
+.smooth-corners .rounded-\[28px\] {
+  corner-shape: squircle;
+}
+
+.low-ram-mode img {
+  filter: none !important;
+}
+.low-ram-mode .backdrop-blur-md,
+.low-ram-mode .backdrop-blur-xl {
+  backdrop-filter: none !important;
+}
+
+@keyframes pp-marquee {
+  0%, 18% { transform: translateX(0%); }
+  52%, 68% { transform: translateX(calc(-100% + 260px)); }
+  100% { transform: translateX(0%); }
+}
+.pp-marquee-wrap {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+  mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+}
+.pp-marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  padding-right: 16px;
+  animation: pp-marquee 14s ease-in-out infinite;
+}
+
+/* Cosmic Swirl ambient organic drift (60fps GPU transform) */
+@keyframes cosmic-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cosmic-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
+}
+.cosmic-spin {
+  animation: cosmic-spin-slow 42s linear infinite;
+  will-change: transform;
+}
+.cosmic-float {
+  animation: cosmic-float 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Remove ugly browser rectangular white focus outlines globally, replace with soft M3 focus-visible */
+button:focus,
+input:focus {
+  outline: none;
+}
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: "Google Sans Flex", "Noto Sans Tamil", "Nirmala UI", "Segoe UI Variable", system-ui, sans-serif;
+  font-variation-settings: "ROND" 100;
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth Material 3 color melts across track changes (400ms expressive curve) */
+.m3-surface-transition {
+  transition:
+    background-color 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.font-display-expressive {
+  font-family: "Google Sans Flex", "Noto Sans Tamil", "Nirmala UI", system-ui, sans-serif;
+  font-variation-settings: "wght" var(--title-wght), "wdth" var(--title-wdth), "ROND" 100;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+
+.font-genre {
+  font-family: "Genre Variable", "Google Sans Flex", "Noto Sans Tamil", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Scrollbar-free floating containers (used in Lyrics & Immersive Lyrics) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Smooth deep multi-stop top & bottom alpha gradient fade mask for floating lyrics */
+.lyrics-fade-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 10%,
+    rgba(0, 0, 0, 0.75) 22%,
+    #000 32%,
+    #000 68%,
+    rgba(0, 0, 0, 0.75) 78%,
+    rgba(0, 0, 0, 0.18) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.18) 10%,
+    rgba(0, 0, 0, 0.75) 22%,
+    #000 32%,
+    #000 68%,
+    rgba(0, 0, 0, 0.75) 78%,
+    rgba(0, 0, 0, 0.18) 90%,
+    transparent 100%
+  );
+}
+
+/* Zero-box transparent floating lyrics pane */
+.lyrics-pane-transparent {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Expressive M3 scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 26%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 46%, transparent);
+}
+
+.hide-app-scrollbars ::-webkit-scrollbar {
+  display: none;
+}
+.hide-app-scrollbars * {
+  scrollbar-width: none;
+}
+
+/* Fallback range sliders — authentic thick M3E rounded bar + vertical pill thumb */
+input[type="range"].m3-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 28px;
+}
+input[type="range"].m3-slider::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--md-sys-color-primary) 0%,
+    var(--md-sys-color-primary) var(--val-pct, 0%),
+    color-mix(in srgb, var(--md-sys-color-primary) 18%, var(--md-sys-color-surface-container-highest)) var(--val-pct, 0%),
+    color-mix(in srgb, var(--md-sys-color-primary) 18%, var(--md-sys-color-surface-container-highest)) 100%
+  );
+}
+input[type="range"].m3-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 5px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px var(--md-sys-color-surface-container);
+  margin-top: -7px;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), width 150ms ease;
+}
+input[type="range"].m3-slider:hover::-webkit-slider-thumb,
+input[type="range"].m3-slider:active::-webkit-slider-thumb {
+  width: 6px;
+  transform: scaleY(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-surface-transition {
+    transition: none;
+  }
+}
